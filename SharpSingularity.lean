@@ -14,3 +14,4 @@ public import SharpSingularity.Janson.Asymptotics
 public import SharpSingularity.Janson.Overlap
 public import SharpSingularity.Janson.Bound
 public import SharpSingularity.Janson.Poisson
+public import SharpSingularity.Janson.Regular

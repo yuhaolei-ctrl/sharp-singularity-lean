@@ -1,0 +1,7 @@
+/.cache/
+/.lake/
+/docbuild/.lake/
+
+
+# Source manuscript is not part of the formalization snapshot
+*.pdf

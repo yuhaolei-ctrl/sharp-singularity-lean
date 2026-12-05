@@ -1,0 +1,140 @@
+# Sharp singularity probabilities for random cubic and quartic graphs — Lean formalization
+
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
+This repository is a Lean 4 / Mathlib formalization that accompanies the paper
+*Sharp singularity probabilities for random cubic and quartic graphs* (Yuhao Lei,
+manuscript, 2026). It uses the Challenge/Solution layout of the
+[Palomar](https://palomar-registry.org/) registry.
+
+## The mathematics
+
+Let `A_{n,d}` be the adjacency matrix of a uniformly random simple `d`-regular
+graph on `n` labelled vertices. **Theorem 1.1** of the paper states that for
+`d ∈ {3, 4}`
+
+```
+P(det A_{n,d} = 0) = ( d!/2 · ((d-1)/d)^d + o(1) ) · n^(2-d)      (n d even),
+```
+
+so `c_3 = 8/9` and `c_4 = 243/64`. The lower bound comes from *twins*: pairs of
+vertices with identical neighbourhoods. For the upper bound, the paper takes a
+primitive integer null vector of `A`. Its unit multiples, reduced modulo
+`q = p r`, give at least `φ(q)` *lifted witnesses*: vectors `x` with
+`A x ≡ 0 (mod q)` and `xᵀ A x ≡ 0 (mod q²)`, whose reductions are far from
+constant words. The expected number of lifted witnesses is then shown to be about
+`1/q` by Fourier analysis.
+
+## What is formalized
+
+**This formalization is conditional.** The statement of Theorem 1.1 is
+formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. The headline
+theorem then proves that statement **from the paper's analytic estimates, which
+appear as explicit hypotheses**.
+
+| Lean declaration (in `Challenge.lean`) | Paper | Status |
+|---|---|---|
+| `singularityAsymptotic_of_inputs` | Theorem 1.1 given Lemma 1.2, Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the three hypotheses below, for every `d ≥ 1` |
+| `isSingular_of_hasTwins` | twin pair ⇒ null vector `e_u − e_v` | proved |
+| `lifting_congruences` | Lemma 1.3 (lifting) | proved |
+| `totient_le_liftedWitnessCount` | the deterministic step `L_q(A) ≥ φ(q)` in the proof of Thm 1.1 | proved |
+| `twinConst_three`, `twinConst_four` | `c_3 = 8/9`, `c_4 = 243/64` | proved |
+
+The hypotheses are stated in the uniform simple-graph model and are **not
+formalized**:
+
+* `TwinAsymptotic d` (Lemma 1.2): `n^(d-2) · P(∃ twin pair) → c_d`.
+* `StoppingSetBound d δ` (Lemma 3.1): `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
+* `WitnessBounds d δ`: estimate (5), plus Proposition 1.4 combined with Markov's
+  inequality and Janson's simplicity formula. It says there is a `K` such that for
+  every `B ≥ 1` there are primes `p_n ≠ r_n > d` and caps for which:
+  * the bad kernel event is `o(n^(2-d))`;
+  * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
+
+Proving these unconditionally needs the pairing model, Janson's simplicity
+asymptotics, local kernel bounds and the Fourier-analytic estimates of Sections
+2 and 4–6 and the appendix, including the Eisner–Tao inverse theorem. None of
+this is currently available in Mathlib.
+
+### Divergences from the paper
+
+* The main theorem is conditional, as described above.
+* The analytic hypotheses are phrased in the simple-graph model. The paper proves
+  them in the pairing model, with auxiliary tags in degree four, and transfers
+  them using Janson's formula.
+* `WitnessBounds` records only primality, `p ≠ r` and `p, r > d`. It drops the
+  paper's size constraints on `p`, `r` and the occupancy caps.
+* The conditional theorem holds for every `d ≥ 1`, not only for `d ∈ {3, 4}`.
+* In the paper, Lemma 1.3 assumes a primitive null vector. Here it is stated for
+  any integer vector congruent to `h w (mod q)`; primitivity is used separately
+  to show that the unit multiples are distinct.
+* `n^(d-2)` uses natural-number subtraction, which gives the intended exponent
+  for `d ≥ 2`.
+
+## Proof architecture
+
+* `SharpSingularity/Defs.lean` holds the definitions, copied verbatim in
+  `Challenge.lean`: regular graphs, `regProb`, `IsSingular`, twins, stopping sets,
+  near-constant words, the bad kernel event, lifted witnesses, and `L_q(A)`.
+* `SharpSingularity/Algebra.lean`:
+  * twins ⇒ singular;
+  * Lemma 1.3;
+  * existence of a primitive integer null vector;
+  * distinctness of unit multiples modulo `q`;
+  * the support of a modular null vector is a stopping set;
+  * singletons are never stopping, and a stopping pair is a twin pair.
+* `SharpSingularity/Witness.lean` contains the untouched-row argument. A nonzero
+  null vector modulo a prime `p > d` that is near a constant `c` must have
+  `c = 0`, so its support would be a small stopping set, which is a contradiction.
+  It concludes with `L_q(A) ≥ φ(q)`.
+* `SharpSingularity/Main.lean` combines these:
+  * `P(singular) = P(twins) + P(singular, twin-free)`;
+  * a union bound on the twin-free part;
+  * `B → ∞`.
+
+## Repository map
+
+* `Challenge.lean`: the statement surface. It imports only Mathlib.
+* `Solution.lean`: re-exports the proofs from the `SharpSingularity` library.
+* `comparator.json`: the declarations that `lake comparator` checks.
+* `formalization.yaml`: provenance, scope, automation and review metadata.
+* `LICENSE`: Apache License 2.0, matching `project.license`.
+* `scripts/`, `test/`, `.github/workflows/ci.yml`: Palomar template checks.
+
+## Building and checking
+
+```text
+lake exe cache get
+lake build
+python3 scripts/check-lean-sources.py
+ruby scripts/validate-formalization.rb
+./scripts/verify-comparator.sh      # needs Linux + bubblewrap; CI runs it
+```
+
+Local result (Lean v4.35.0, Mathlib v4.35.0): `lake comparator` reports
+"Your solution is okay!". The Lean kernel, NanoDa and con-ron all accept the
+solution, which uses only `propext`, `Quot.sound` and `Classical.choice`. The
+development contains no `sorry`. The only `sorry`s are the deliberate
+placeholders in `Challenge.lean`.
+
+## Authorship, AI use and review
+
+The Lean code was drafted by an AI agent (Claude Code, model Claude Opus 5.5)
+working from the paper, at the request of the paper's author, who is the
+responsible maintainer. No human review of the Lean statements has been done
+yet; see `review` in `formalization.yaml`. Novelty of the formalization has not
+been assessed by a literature search. No earlier formalization of these results
+is known to the authors.
+
+## Submitting
+
+Read the current
+[Palomar submission policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md),
+commit the final snapshot, and
+[open the submission form](https://submit.palomar-registry.org/) with the full
+40-character commit SHA and the Comparator path `comparator.json`.
+
+## Licence
+
+Apache License 2.0 (see `LICENSE`). Cited papers and dependencies retain their
+own licences.

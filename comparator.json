@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SharpSingularity.singularityAsymptotic_of_inputs",
+    "SharpSingularity.isSingular_of_hasTwins",
+    "SharpSingularity.lifting_congruences",
+    "SharpSingularity.totient_le_liftedWitnessCount",
+    "SharpSingularity.twinConst_three",
+    "SharpSingularity.twinConst_four"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

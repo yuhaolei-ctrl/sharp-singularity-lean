@@ -1,0 +1,176 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp singularity probabilities for random cubic and quartic graphs: the reduction to the analytic estimates"
+  description: >-
+    For a uniformly random simple d-regular graph on n labelled vertices with
+    adjacency matrix A_{n,d}, the accompanying paper proves, for d = 3 and d = 4,
+    that P(det A_{n,d} = 0) = (d!/2 ((d-1)/d)^d + o(1)) n^(2-d): the dominant
+    obstruction to invertibility is a pair of vertices with identical
+    neighbourhoods. This Lean 4 / Mathlib formalization states that theorem
+    exactly and proves it conditionally: the headline theorem shows that the
+    paper's three analytic inputs imply the sharp asymptotic for every degree
+    d >= 1. The inputs, stated as explicit hypotheses and not formalized, are
+    the twin count (Lemma 1.2), the bound on small stopping sets (Lemma 3.1),
+    and the modular witness estimates (estimate (5) and Proposition 1.4,
+    combined with Markov's inequality). Everything else is proved without sorry:
+    the probabilistic bookkeeping of the proof of Theorem 1.1; the facts that a
+    twin pair forces singularity and that supports of modular null vectors are
+    stopping sets; the lifting lemma (Lemma 1.3); and the deterministic core
+    statement. That statement says a singular, twin-free regular graph with no
+    small stopping set and no bad kernel vector has at least phi(q) lifted
+    witnesses modulo q = pr.
+  authors:
+    - "Yuhao Lei"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Yuhao Lei"
+
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C80", "15B52", "60B20", "05C50"]
+
+sources:
+  - title: "Sharp singularity probabilities for random cubic and quartic graphs"
+    authors:
+      - "Yuhao Lei"
+    type: "paper"
+    location: "Unpublished manuscript dated 2026-12-05 (revised version); no public identifier yet"
+    relationship: "adapts"
+    note: >-
+      The formalization states Theorem 1.1 of this paper exactly
+      (SharpSingularity.SingularityAsymptotic) but proves it only conditionally
+      on Lemma 1.2, Lemma 3.1, estimate (5) and Proposition 1.4, which appear as
+      the hypotheses TwinAsymptotic, StoppingSetBound and WitnessBounds. The
+      deterministic reduction of Section 1 and Lemma 1.3 are formalized in full.
+      The conditional theorem is proved for every degree d >= 1, not only d in {3, 4}.
+    license: "unknown"
+    author_endorsement: "participated"
+  - title: "Invertibility of adjacency matrices for random d-regular graphs"
+    authors:
+      - "Jiaoyang Huang"
+    type: "paper"
+    location: "Duke Math. J. 170 (2021), 3977-4032"
+    relationship: "background"
+    note: "Remark 1.4 there notes the equal-neighbourhood obstruction to invertibility."
+  - title: "The probability that a random multigraph is simple"
+    authors:
+      - "Svante Janson"
+    type: "paper"
+    location: "Combin. Probab. Comput. 18 (2009), 205-225"
+    relationship: "background"
+    note: "Used in the paper (not in the Lean proof) to transfer pairing-model estimates to simple graphs."
+  - title: "Large values of the Gowers-Host-Kra seminorms"
+    authors:
+      - "Tanja Eisner"
+      - "Terence Tao"
+    type: "paper"
+    location: "J. Anal. Math. 117 (2012), 133-186"
+    relationship: "background"
+    note: "Inverse theorem used in the paper's Fourier estimates; not formalized here."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized and proved: the exact statement of Theorem 1.1
+    (SingularityAsymptotic d) as a proposition, and the theorem
+    singularityAsymptotic_of_inputs deriving it from three explicit analytic
+    hypotheses for every d >= 1; isSingular_of_hasTwins; Lemma 1.3
+    (lifting_congruences); and the deterministic bound
+    totient_le_liftedWitnessCount, which also uses the existence of primitive
+    integer null vectors, the stopping-set lemmas and the untouched-row argument.
+    Not formalized: Lemma 1.2 (twin count), Lemma 3.1 and the local kernel bound
+    (9), Janson's simplicity formula (1), the pairing model, Proposition 1.4 and
+    all Fourier-analytic estimates of Sections 2 and 4-6 and the appendix. These
+    enter only through the hypotheses TwinAsymptotic, StoppingSetBound and
+    WitnessBounds, which are stated in the uniform simple-graph model. WitnessBounds
+    packages estimate (5) and the inequality P(L_q >= phi(q)) <= K B^-2 n^(2-d),
+    which the paper derives from Proposition 1.4, Markov's inequality, (1) and
+    the choice q of order B n^((d-2)/2). Consequently Theorem 1.1 itself is not
+    established unconditionally by this repository.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: "AI agent with shell access, Lean 4 v4.35.0, Mathlib v4.35.0 and lake comparator"
+      cost:
+        wall_time: "a few hours of agent time"
+        spend_usd: "not tracked"
+        hardware: "local machine (Apple Silicon) and API"
+      prompting_notes: "The agent was asked to formalize the paper's main result in Lean and to prepare a Palomar-compliant repository."
+  spend_usd: "not tracked"
+  notes: >-
+    The Lean statements, definitions and proofs were drafted by an AI agent
+    (Claude Code) working from the paper's PDF, at the request of the
+    responsible maintainer. The agent chose to formalize the reduction and to
+    state the analytic estimates as hypotheses, because they are beyond current
+    Mathlib. Compilation and lake comparator (Lean kernel, NanoDa and con-ron)
+    were run locally.
+
+fidelity:
+  divergences: >-
+    (1) The main theorem is conditional: Lemma 1.2, Lemma 3.1, estimate (5) and
+    Proposition 1.4 are hypotheses. (2) The hypotheses are phrased in the uniform
+    simple-graph model, whereas the paper proves the analytic estimates in the
+    pairing model, with auxiliary tags and the event G in degree four, and
+    transfers them using Janson's formula (1). (3) The paper's moduli constraints
+    (the sizes of p, r and the caps) are not recorded in WitnessBounds; only
+    primality, p != r and p, r > d are required. (4) Near-constant words use the
+    threshold floor(delta n), matching distance at most delta n. (5) The
+    conditional theorem is proved for all d >= 1, generalising the paper's
+    restriction to d in {3, 4}. (6) In the paper, Lemma 1.3 assumes a primitive
+    vector; here it is stated for arbitrary integer vectors, and primitivity is
+    used separately for distinctness.
+
+review:
+  status: "unchecked"
+  reviewers:
+    - "none"
+  notes: >-
+    No human review of the Lean statements has been performed yet. Mechanical
+    checks only: the project builds, and lake comparator accepts every compared
+    declaration with the Lean kernel, NanoDa and con-ron using only propext,
+    Quot.sound and Classical.choice.
+
+alignment:
+  namespace: "SharpSingularity"
+  statements:
+    - source: "Theorem 1.1 (statement)"
+      lean: "SharpSingularity.SingularityAsymptotic"
+      module: "Challenge"
+      status: "stated (definition of the proposition)"
+      note: "n^(d-2) P(det A_{n,d} = 0) -> d!/2 ((d-1)/d)^d along n d even; equivalent to the paper's form."
+    - source: "Theorem 1.1 given Lemma 1.2, Lemma 3.1 and Proposition 1.4 (proof in Section 1)"
+      lean: "SharpSingularity.singularityAsymptotic_of_inputs"
+      module: "Challenge"
+      status: "adapted (conditional)"
+      note: "Proved for all d >= 1 from the hypotheses TwinAsymptotic, StoppingSetBound and WitnessBounds."
+    - source: "Twin pairs give the null vector e_u - e_v (end of proof of Lemma 1.2)"
+      lean: "SharpSingularity.isSingular_of_hasTwins"
+      module: "Challenge"
+      status: "proved"
+      note: "Rows u and v of A coincide."
+    - source: "Lemma 1.3 (Lifting)"
+      lean: "SharpSingularity.lifting_congruences"
+      module: "Challenge"
+      status: "proved"
+      note: "Stated for any integer symmetric matrix and any x congruent to h w modulo q."
+    - source: "Proof of Theorem 1.1 given Proposition 1.4: L_q(A) >= phi(q)"
+      lean: "SharpSingularity.totient_le_liftedWitnessCount"
+      module: "Challenge"
+      status: "proved"
+      note: "Deterministic; includes the stopping-set argument and the distinctness of unit multiples."
+    - source: "The constant c_d for d = 3, 4"
+      lean: "SharpSingularity.twinConst_three, SharpSingularity.twinConst_four"
+      module: "Challenge"
+      status: "proved"
+      note: "c_3 = 8/9 and c_4 = 243/64."
+
+acknowledgements: "Built on Lean 4 and Mathlib; repository layout and checks from PalomarRegistry/PalomarTemplate."

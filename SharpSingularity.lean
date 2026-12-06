@@ -51,3 +51,8 @@ public import SharpSingularity.TypeSum.Asymp
 public import SharpSingularity.TypeSum.LargeWord
 public import SharpSingularity.TypeSum.LargeF0
 public import SharpSingularity.TypeSum.Twist3
+public import SharpSingularity.ReductionB
+public import SharpSingularity.NearDual.Defs
+public import SharpSingularity.NearDual.LocalDefs
+public import SharpSingularity.NearDual.CRT
+public import SharpSingularity.NearDual.CapFourier

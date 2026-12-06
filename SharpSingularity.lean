@@ -47,3 +47,7 @@ public import SharpSingularity.TypeSum.BlockBound
 public import SharpSingularity.TypeSum.TypeCount
 public import SharpSingularity.TypeSum.Occupancy
 public import SharpSingularity.TypeSum.Params
+public import SharpSingularity.TypeSum.Asymp
+public import SharpSingularity.TypeSum.LargeWord
+public import SharpSingularity.TypeSum.LargeF0
+public import SharpSingularity.TypeSum.Twist3

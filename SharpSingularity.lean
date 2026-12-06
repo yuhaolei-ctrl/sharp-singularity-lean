@@ -40,3 +40,5 @@ public import SharpSingularity.Section2.ThreeLinesInterp
 public import SharpSingularity.Section2.CosetGap
 public import SharpSingularity.Section2.TypeBound
 public import SharpSingularity.Section2.TwistGroup
+public import SharpSingularity.TypeSum.Words
+public import SharpSingularity.TypeSum.FarType

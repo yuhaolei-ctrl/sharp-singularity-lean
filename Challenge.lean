@@ -43,9 +43,11 @@ The headline theorem `singularityAsymptotic_of_inputs` states that these inputs
 imply Theorem 1.1 (for every `d ≥ 1`). **Lemma 1.2 is now proved** (`twinAsymptotic`,
 for every `d ≥ 3`), via a formalization of the configuration (pairing) model and of
 Janson's simplicity formula (1), whose graph-counting form is
-`tendsto_card_regularGraphs`; hence `singularityAsymptotic_of_stopping_witness`
-derives Theorem 1.1 from Lemma 3.1 and the witness bounds alone. Those two remaining
-analytic inputs are **not** formalized. The supporting deterministic theorems are
+`tendsto_card_regularGraphs`. **Lemma 3.1 is now proved** (`stoppingSetBound`, for
+every `d ≥ 3` and all small `δ`) by a first-moment union bound over dense vertex sets in
+the pairing model. Hence `singularityAsymptotic_of_witness` derives Theorem 1.1 from the
+witness bounds alone; that remaining analytic input (estimate (5), Proposition 1.4, and
+the Fourier estimates behind them) is **not yet** formalized. The supporting deterministic theorems are
 `isSingular_of_hasTwins` (twins give the lower bound mechanism),
 `lifting_congruences` (Lemma 1.3), and `totient_le_liftedWitnessCount`, the
 deterministic heart of the proof of Theorem 1.1: a singular twin-free graph with no
@@ -216,6 +218,18 @@ theorem twinAsymptotic (d : ℕ) (hd : 3 ≤ d) : TwinAsymptotic d := by
 /-- **Theorem 1.1, conditional on Lemma 3.1 and the witness bounds only.** -/
 theorem singularityAsymptotic_of_stopping_witness (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ : ℝ, 0 < δ ∧ δ * d < 1 ∧ StoppingSetBound d δ ∧ WitnessBounds d δ) :
+    SingularityAsymptotic d := by
+  sorry
+
+/-- **Lemma 3.1 (no small stopping sets).** For every `d ≥ 3` there is `δ₀ > 0` such that
+`n^(d-2) · P(G_{n,d} has a stopping set S with 3 ≤ |S| ≤ δ n) → 0` for all `0 < δ ≤ δ₀`. -/
+theorem stoppingSetBound (d : ℕ) (hd : 3 ≤ d) :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → StoppingSetBound d δ := by
+  sorry
+
+/-- **Theorem 1.1, conditional on the witness bounds only** (for all small `δ`). -/
+theorem singularityAsymptotic_of_witness (d : ℕ) (hd : 3 ≤ d)
+    (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → WitnessBounds d δ) :
     SingularityAsymptotic d := by
   sorry
 

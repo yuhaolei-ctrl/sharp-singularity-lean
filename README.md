@@ -29,10 +29,11 @@ constant words. The expected number of lifted witnesses is then shown to be abou
 
 **The main theorem is still conditional.** The statement of Theorem 1.1 is
 formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. It is proved
-**from two of the paper's analytic estimates, which appear as explicit
-hypotheses**. The third input, Lemma 1.2 (the twin count), is now proved
-unconditionally. Its proof goes through a formalization of the configuration
-(pairing) model and of Janson's simplicity formula.
+**from the paper's witness estimates (estimate (5) and Proposition 1.4), which
+appear as an explicit hypothesis**. The other two inputs, Lemma 1.2 (the twin
+count) and Lemma 3.1 (no small stopping sets), are now proved unconditionally.
+Their proofs go through a formalization of the configuration (pairing) model and
+of Janson's simplicity formula.
 
 | Lean declaration (in `Challenge.lean`) | Paper | Status |
 |---|---|---|
@@ -43,31 +44,32 @@ unconditionally. Its proof goes through a formalization of the configuration
 | `twinConst_three`, `twinConst_four` | `c_3 = 8/9`, `c_4 = 243/64` | proved |
 | `tendsto_card_regularGraphs` | Janson's formula (1), counting form: `#reg(n,d) · (d!)^n / (nd−1)!! → e^{−(d²−1)/4}` | proved, every `d ≥ 1` |
 | `twinAsymptotic` | Lemma 1.2: `n^(d-2) · P(∃ twin pair) → c_d` | proved, every `d ≥ 3` |
-| `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the two hypotheses below, for every `d ≥ 3` |
+| `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional, for every `d ≥ 3` |
+| `stoppingSetBound` | Lemma 3.1: `n^(d-2) · P(∃ stopping set, 3 ≤ \|S\| ≤ δn) → 0` for all small `δ` | proved, every `d ≥ 3` |
+| `singularityAsymptotic_of_witness` | Theorem 1.1 given (5), Prop. 1.4 (for all small `δ`) | proved, conditional on `WitnessBounds` only, for every `d ≥ 3` |
 
-The remaining hypotheses are stated in the uniform simple-graph model and are
-**not formalized**:
+The hypotheses of the conditional theorems are stated in the uniform simple-graph model:
 
 * `StoppingSetBound d δ` (Lemma 3.1): `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
-* `WitnessBounds d δ`: estimate (5), plus Proposition 1.4 combined with Markov's
+  **Proved** for all small `δ` (`stoppingSetBound`).
+* `WitnessBounds d δ` (**not yet formalized**): estimate (5), plus Proposition 1.4 combined with Markov's
   inequality and Janson's simplicity formula. It says there is a `K` such that for
   every `B ≥ 1` there are primes `p_n ≠ r_n > d` and caps for which:
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
-The hypothesis `TwinAsymptotic d` of `singularityAsymptotic_of_inputs` is
-discharged by `twinAsymptotic`. Proving the other two still needs:
+The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
+`singularityAsymptotic_of_inputs` are discharged by `twinAsymptotic` and
+`stoppingSetBound`. Proving `WitnessBounds` still needs:
 
-* pattern bounds for stopping sets;
 * local kernel bounds;
 * the Fourier-analytic estimates of Sections 2 and 4–6 and the appendix,
   including the Eisner–Tao inverse theorem.
 
 ### Divergences from the paper
 
-* The main theorem is conditional on Lemma 3.1 and the witness bounds, as
-  described above.
-* Lemma 1.2 is proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
+* The main theorem is conditional on the witness bounds, as described above.
+* Lemmas 1.2 and 3.1 are proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
 * The remaining analytic hypotheses are phrased in the simple-graph model. The paper proves
   them in the pairing model, with auxiliary tags in degree four, and transfers
   them using Janson's formula.
@@ -122,8 +124,13 @@ discharged by `twinAsymptotic`. Proving the other two still needs:
   * the second moment `O(n^{4−2d})`, via a deficit argument and grouping by
     vertex set;
   * a Bonferroni sandwich.
-* `SharpSingularity/Reduction.lean` derives Theorem 1.1 from Lemma 3.1 and the
-  witness bounds.
+* `SharpSingularity/Stopping/` proves Lemma 3.1:
+  * a stopping set `S` forces `U = S ∪ N(S)` with `2|U| ≤ (d+2)|S|` and at least
+    `|U| + max(d−1, (d−2)|U|/(d+2))` internal pairs (`Dense.lean`, `Event.lean`);
+  * `P(U has ≥ k internal pairs) ≤ (d|U|)^{2k}/k! · (2/(nd))^k` (`PairCount.lean`);
+  * summing over `U` gives `O(n^{−(d−1)})` for small `δ` (`Sum.lean`);
+  * conditioning on simplicity via Janson's formula (`Lemma31.lean`).
+* `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds.
 
 ## Repository map
 

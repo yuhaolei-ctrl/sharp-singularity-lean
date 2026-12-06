@@ -10,7 +10,9 @@
     "SharpSingularity.twinConst_four",
     "SharpSingularity.tendsto_card_regularGraphs",
     "SharpSingularity.twinAsymptotic",
-    "SharpSingularity.singularityAsymptotic_of_stopping_witness"
+    "SharpSingularity.singularityAsymptotic_of_stopping_witness",
+    "SharpSingularity.stoppingSetBound",
+    "SharpSingularity.singularityAsymptotic_of_witness"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

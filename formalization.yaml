@@ -70,7 +70,7 @@ sources:
     type: "paper"
     location: "J. Anal. Math. 117 (2012), 133-186"
     relationship: "background"
-    note: "Inverse theorem used in the paper's Fourier estimates; not formalized here."
+    note: "Inverse theorem used in the paper's proof of Lemma 2.1; the Lean proof of Lemma 2.1 (coset_gap) replaces it by an elementary argument."
 
 related_formalizations: []
 
@@ -93,10 +93,13 @@ status:
     which derives Theorem 1.1 from WitnessBounds alone; the orthogonality
     identity (3) and the reduction of WitnessBounds to FourierEstimates, the
     pairing-model statement of Proposition 1.4 (estimates (4)-(7)), with
-    singularityAsymptotic_of_fourier deriving Theorem 1.1 from it. Not
-    formalized: the local kernel bound (9) and all Fourier-analytic estimates
-    of Sections 2 and 4-6 and the appendix, which enter only through the
-    hypothesis FourierEstimates. WitnessBounds
+    singularityAsymptotic_of_fourier deriving Theorem 1.1 from it; the local
+    kernel bound (9) in degree three (kernel_bound_three); and Lemma 2.1, the
+    uniform coset gap (coset_gap), uniformly over finite abelian groups with a
+    symmetric nondegenerate bicharacter. Not formalized: the local kernel
+    bound (9) in degree four and the Fourier-analytic estimates of Sections
+    4-6 and the appendix, which enter only through the hypothesis
+    FourierEstimates. WitnessBounds
     packages estimate (5) and the inequality P(L_q >= phi(q)) <= K B^-2 n^(2-d),
     which the paper derives from Proposition 1.4, Markov's inequality, (1) and
     the choice q of order B n^((d-2)/2). Consequently Theorem 1.1 itself is not

@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Sharp singularity probabilities for random cubic and quartic graphs: the reduction
@@ -51,8 +52,10 @@ the pairing model. Hence `singularityAsymptotic_of_witness` derives Theorem 1.1 
 witness bounds alone. Moreover the witness bounds are derived, via the orthogonality
 identity (3), Markov's inequality and the transfer to the simple model, from
 `FourierEstimates d δ`, the pairing-model statement of Proposition 1.4 (estimates (4)–(7));
-`singularityAsymptotic_of_fourier` derives Theorem 1.1 from it. Proposition 1.4 itself (the
-Fourier analysis of Sections 2 and 4–6 and the appendix) is **not yet** formalized. The supporting deterministic theorems are
+`singularityAsymptotic_of_fourier` derives Theorem 1.1 from it. Proposition 1.4 itself is **not yet**
+fully formalized. Two of its ingredients are compared below: Lemma 2.1, the uniform coset
+gap (`coset_gap`, proved without the Eisner–Tao inverse theorem), and the local kernel bound
+(9) in degree three (`kernel_bound_three`). The supporting deterministic theorems are
 `isSingular_of_hasTwins` (twins give the lower bound mechanism),
 `lifting_congruences` (Lemma 1.3), and `totient_le_liftedWitnessCount`, the
 deterministic heart of the proof of Theorem 1.1: a singular twin-free graph with no
@@ -285,6 +288,35 @@ def FourierEstimates (d : ℕ) (δ : ℝ) : Prop :=
 end Prop14
 
 
+section Section2
+
+open Finset Complex
+
+variable {Γ : Type*} [AddCommGroup Γ] [Fintype Γ] [DecidableEq Γ]
+
+/-- A symmetric nondegenerate bicharacter of modulus one. -/
+structure IsBichar (W : Γ → Γ → ℂ) : Prop where
+  norm_eq : ∀ a b, ‖W a b‖ = 1
+  symm : ∀ a b, W a b = W b a
+  add_left : ∀ a a' b, W (a + a') b = W a b * W a' b
+  nondeg : ∀ a, (∀ b, W a b = 1) → a = 0
+
+/-- `H` is self-dual for `W`: `H = H^⊥`. -/
+def IsSelfDual (W : Γ → Γ → ℂ) (H : AddSubgroup Γ) : Prop :=
+  ∀ a, a ∈ H ↔ ∀ h ∈ H, W a h = 1
+
+open Classical in
+/-- `π` is `δ`-far: every coset of every self-dual subgroup has mass at most `1 - δ`. -/
+def IsFar (W : Γ → Γ → ℂ) (π : Γ → ℝ) (δ : ℝ) : Prop :=
+  ∀ H : AddSubgroup Γ, IsSelfDual W H → ∀ a0 : Γ,
+    ∑ x ∈ univ.filter (fun x => x - a0 ∈ H), π x ≤ 1 - δ
+
+/-- The number of solutions of `A x ≡ 0 (mod ℓ)`. -/
+noncomputable def kerCount {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (ℓ : ℕ) : ℕ :=
+  Nat.card {x : Fin n → ZMod ℓ // A.map (Int.cast : ℤ → ZMod ℓ) *ᵥ x = 0}
+
+end Section2
+
 /-! ## Compared theorems -/
 
 /-- **Theorem 1.1, conditional on the analytic inputs.** For every degree `d ≥ 1`, the
@@ -359,6 +391,27 @@ transfer to the simple model are proved. -/
 theorem singularityAsymptotic_of_fourier (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → FourierEstimates d δ) :
     SingularityAsymptotic d := by
+  sorry
+
+/-- **Lemma 2.1 (uniform coset gap).** For a symmetric nondegenerate bicharacter `W` on a
+finite abelian group of order `M` and a law `π` that is `δ`-far from every coset of every
+self-dual subgroup, `|∑ W(a,b) (π_a π_b)^{1-u} ζ_a ζ_b| ≤ (1 - (δ/1000)²)^{min(2u,1-2u)} M^u`
+for `0 ≤ u ≤ 1/2` and all phases `ζ`, uniformly in the group. -/
+theorem coset_gap {Γ : Type*} [AddCommGroup Γ] [Fintype Γ] [DecidableEq Γ]
+    {W : Γ → Γ → ℂ} (hW : IsBichar W) {π : Γ → ℝ}
+    (hπ0 : ∀ a, 0 ≤ π a) (hπ1 : ∑ a, π a = 1)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hfar : IsFar W π δ)
+    {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) (ζ : Γ → ℂ) (hζ : ∀ a, ‖ζ a‖ = 1) :
+    ‖∑ a, ∑ b, W a b * (((π a * π b) ^ (1 - u) : ℝ) : ℂ) * ζ a * ζ b‖ ≤
+      (1 - (δ / 1000) ^ 2) ^ (min (2 * u) (1 - 2 * u)) * (Fintype.card Γ : ℝ) ^ u := by
+  sorry
+
+/-- **The local kernel bound (9) in degree three.** For a cubic pairing adjacency on `N`
+vertices and `ℓ² ≤ 4N`, `E |ker_ℓ A_N| ≤ C^N` with `C = 2⁵ e² √3`. -/
+theorem kernel_bound_three {ℓ : ℕ} [NeZero ℓ] {N : ℕ} (hN0 : 0 < N) (hN : Even (N * 3))
+    (hℓ : ℓ ^ 2 ≤ 4 * N) :
+    pairExp N 3 (fun σ => (kerCount (pairMat σ) ℓ : ℝ)) ≤
+      (2 ^ 5 * Real.exp 1 ^ 2 * Real.sqrt 3) ^ N := by
   sorry
 
 /-- `c_3 = 8/9`. -/

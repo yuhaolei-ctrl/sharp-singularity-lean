@@ -13,7 +13,9 @@
     "SharpSingularity.singularityAsymptotic_of_stopping_witness",
     "SharpSingularity.stoppingSetBound",
     "SharpSingularity.singularityAsymptotic_of_witness",
-    "SharpSingularity.singularityAsymptotic_of_fourier"
+    "SharpSingularity.singularityAsymptotic_of_fourier",
+    "SharpSingularity.coset_gap",
+    "SharpSingularity.kernel_bound_three"
   ],
   "definition_names": [],
   "permitted_axioms": [

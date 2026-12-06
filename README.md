@@ -71,9 +71,10 @@ The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer to the
 simple model. Proving `FourierEstimates` still needs:
 
-* local kernel bounds;
-* the Fourier-analytic estimates of Sections 2 and 4–6 and the appendix,
-  including the Eisner–Tao inverse theorem.
+* the local kernel bound (9) in degree four (degree three is proved, `kernel_bound_three`);
+* the Fourier-analytic estimates of Sections 4–6 and the appendix. The uniform coset gap
+  (Lemma 2.1) is proved (`coset_gap`) by an elementary argument, without the Eisner–Tao
+  inverse theorem.
 
 ### Divergences from the paper
 
@@ -148,7 +149,17 @@ simple model. Proving `FourierEstimates` still needs:
   * `ThreeLines.lean`: `Λ_u ≤ 1` for `0 ≤ u ≤ 1/2` (Hadamard three lines);
   * `Stirling.lean`: the factorial ratio of (8) and the count of words by type;
   * `KernelBound.lean`: `E|ker_ℓ A_N| ≤ e (e√d)^N 2^(N+ℓ²)`, hence the local kernel
-    bound (9) in degree three (`kernel_bound_three`).
+    bound (9) in degree three (`kernel_bound_three`);
+  * `Bichar.lean`: Fourier analysis for a symmetric nondegenerate bicharacter `W`;
+  * `ThreeLinesInterp.lean`: `Λ_u ≤ Λ_0^{1-2u} Λ_{1/2}^{2u}`;
+  * `CosetGap.lean`: **Lemma 2.1** (`coset_gap`). For a law `π` that is `δ`-far from all
+    cosets of self-dual subgroups,
+    `|∑ W(a,b)(π_aπ_b)^{1-u} ζ_a ζ_b| ≤ (1-(δ/1000)²)^{min(2u,1-2u)} M^u`, uniformly in the
+    group. The proof does not use Eisner–Tao:
+    * a box-norm step shows that `Λ_0 ≈ 1` forces `E|π̂(a-a')|² ≈ 1`;
+    * `Λ_{1/2} ≈ 1` makes `|M^{-1/2}ψ̂|² ≈ π` nearly invariant under typical differences;
+    * a spectral gap turns `{|π̂| ≥ 1/2}` into a subgroup `S`;
+    * `π` then concentrates on a coset of `H = S^⊥`, and `H = H^⊥`.
 * `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds, and from
   Proposition 1.4.
 

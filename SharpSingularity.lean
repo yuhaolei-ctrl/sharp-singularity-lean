@@ -35,3 +35,7 @@ public import SharpSingularity.Section2.PairingSum
 public import SharpSingularity.Section2.ThreeLines
 public import SharpSingularity.Section2.Stirling
 public import SharpSingularity.Section2.KernelBound
+public import SharpSingularity.Section2.Bichar
+public import SharpSingularity.Section2.ThreeLinesInterp
+public import SharpSingularity.Section2.CosetGap
+public import SharpSingularity.Section2.TypeBound

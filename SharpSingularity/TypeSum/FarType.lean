@@ -82,33 +82,73 @@ theorem lt_card_of_not_nearConst {m T : ℕ} {x : Fin n → ZMod m} (h : ¬ Near
   rw [this, Set.ncard_coe_finset]
   exact h'
 
-section far
+section pin
 
-variable {p r : ℕ} [NeZero (p * r)]
+variable {q : ℕ} [NeZero q]
 
 open Classical in
 /-- A pinned first coordinate modulo `ℓ` makes the type far. -/
-theorem isFar_of_pinX {k ℓ : ℕ} (hℓq : ℓ ∣ p * r) {T : ℕ} (hn : 0 < n)
-    (t : Fin n → ZMod (p * r) × ZMod (p * r))
+theorem isFar_of_pinX {k ℓ : ℕ} (hℓq : ℓ ∣ q) {T : ℕ} (hn : 0 < n)
+    (t : Fin n → ZMod q × ZMod q)
     (hx : ¬ NearConst T (fun i => ((t i).1).cast : Fin n → ZMod ℓ)) {δ : ℝ}
-    (hδ : δ * n < T + 1) (H : AddSubgroup (TwistGroup (p * r) k))
-    (hH : ∀ h ∈ H, ZMod.castHom hℓq (ZMod ℓ) (twX (p * r) k h) = 0)
-    (a0 : TwistGroup (p * r) k) :
+    (hδ : δ * n < T + 1) (H : AddSubgroup (TwistGroup q k))
+    (hH : ∀ h ∈ H, ZMod.castHom hℓq (ZMod ℓ) (twX q k h) = 0)
+    (a0 : TwistGroup q k) :
     ∑ x ∈ univ.filter (fun x => x - a0 ∈ H),
-        (cnt t ((Equiv.ofBijective _ (twEmb_bijective (p * r) k)).symm x) : ℝ) / n ≤ 1 - δ := by
-  set e := Equiv.ofBijective _ (twEmb_bijective (p * r) k)
-  have he : ∀ x, (e.symm x).1 = twX (p * r) k x := by
+        (cnt t ((Equiv.ofBijective _ (twEmb_bijective q k)).symm x) : ℝ) / n ≤ 1 - δ := by
+  set e := Equiv.ofBijective _ (twEmb_bijective q k)
+  have he : ∀ x, (e.symm x).1 = twX q k x := by
     intro x
     conv_rhs => rw [← e.apply_symm_apply x]
-    exact (twX_emb (p * r) k _).symm
+    exact (twX_emb q k _).symm
   refine mass_le_of_const e hn t (fun s => ZMod.castHom hℓq (ZMod ℓ) s.1) _
-    (ZMod.castHom hℓq (ZMod ℓ) (twX (p * r) k a0)) (fun x hx => ?_) ?_ hδ
+    (ZMod.castHom hℓq (ZMod ℓ) (twX q k a0)) (fun x hx => ?_) ?_ hδ
   · have := hH _ hx
     rw [map_sub, map_sub, sub_eq_zero] at this
     simp only [he]
     exact this
-  · have := lt_card_of_not_nearConst hx (ZMod.castHom hℓq (ZMod ℓ) (twX (p * r) k a0))
+  · have := lt_card_of_not_nearConst hx (ZMod.castHom hℓq (ZMod ℓ) (twX q k a0))
     convert this using 3; rw [ZMod.castHom_apply]
+
+open Classical in
+/-- A pinned second coordinate (`k = 0`) makes the type far. -/
+theorem isFar_of_pinY0 {T : ℕ} (hn : 0 < n) (t : Fin n → ZMod q × ZMod q)
+    (hy : ¬ NearConst T (fun i => (t i).2)) {δ : ℝ} (hδ : δ * n < T + 1)
+    (H : AddSubgroup (TwistGroup q 0)) (hH : ∀ h ∈ H, twY0 q h = 0) (a0 : TwistGroup q 0) :
+    ∑ x ∈ univ.filter (fun x => x - a0 ∈ H),
+        (cnt t ((Equiv.ofBijective _ (twEmb_bijective q 0)).symm x) : ℝ) / n ≤ 1 - δ := by
+  set e := Equiv.ofBijective _ (twEmb_bijective q 0)
+  have he : ∀ x, (e.symm x).2 = twY0 q x := by
+    intro x
+    conv_rhs => rw [← e.apply_symm_apply x]
+    exact (twY0_emb q _).symm
+  refine mass_le_of_const e hn t (fun s => s.2) _ (twY0 q a0) (fun x hx => ?_)
+    (lt_card_of_not_nearConst hy _) hδ
+  have h0 := hH _ hx
+  rw [map_sub, sub_eq_zero] at h0
+  simp only [he]
+  exact h0
+
+/-- **Far types at one odd prime, `k = 0`**: both coordinates far from constant. -/
+theorem isFar_twist_prime {p : ℕ} [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2) {T : ℕ}
+    (hn : 0 < n) (t : Fin n → ZMod p × ZMod p) (hx : ¬ NearConst T (fun i => (t i).1))
+    (hy : ¬ NearConst T (fun i => (t i).2)) {δ : ℝ} (hδ : δ * n < T + 1) :
+    IsFar (twW p 0)
+      (fun x => (cnt t ((Equiv.ofBijective _ (twEmb_bijective p 0)).symm x) : ℝ) / n) δ := by
+  intro H hH a0
+  have hiso : ∀ h ∈ H, twW p 0 h h = 1 := fun h hh => (hH h).mp hh h hh
+  rcases twX_or_twY0 p hp hp2 (dvd_refl p) hiso with hX | hY
+  · refine isFar_of_pinX (dvd_refl p) hn t ?_ hδ H hX a0
+    simpa only [ZMod.cast_id', id] using hx
+  · refine isFar_of_pinY0 hn t hy hδ H (fun h hh => ?_) a0
+    have := hY h hh
+    rwa [ZMod.castHom_apply, ZMod.cast_id', id] at this
+
+end pin
+
+section far
+
+variable {p r : ℕ} [NeZero (p * r)]
 
 /-- A first coordinate pinned at a prime `ℓ ∤ 2k`. -/
 theorem isFar_twist_of_prime {k ℓ : ℕ} (hℓ : ℓ.Prime) (hℓq : ℓ ∣ p * r) (hℓk : ¬ ℓ ∣ 2 * k)

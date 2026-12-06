@@ -42,3 +42,8 @@ public import SharpSingularity.Section2.TypeBound
 public import SharpSingularity.Section2.TwistGroup
 public import SharpSingularity.TypeSum.Words
 public import SharpSingularity.TypeSum.FarType
+public import SharpSingularity.TypeSum.OpBound
+public import SharpSingularity.TypeSum.BlockBound
+public import SharpSingularity.TypeSum.TypeCount
+public import SharpSingularity.TypeSum.Occupancy
+public import SharpSingularity.TypeSum.Params

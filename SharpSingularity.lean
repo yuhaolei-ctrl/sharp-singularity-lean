@@ -31,3 +31,7 @@ public import SharpSingularity.Stopping.Lemma31
 public import SharpSingularity.Prop14.Reduce
 public import SharpSingularity.Prop14.Orthogonality
 public import SharpSingularity.Prop14.Fourier
+public import SharpSingularity.Section2.PairingSum
+public import SharpSingularity.Section2.ThreeLines
+public import SharpSingularity.Section2.Stirling
+public import SharpSingularity.Section2.KernelBound

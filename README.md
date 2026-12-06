@@ -143,6 +143,12 @@ simple model. Proving `FourierEstimates` still needs:
   * `Reduce.lean`: Markov's inequality and the transfer to the simple model;
   * `Orthogonality.lean`: the exact identity (3);
   * `Fourier.lean`: the forms `T_k`, `F_q` and the statement `FourierEstimates`.
+* `SharpSingularity/Section2/` starts the Fourier analysis of Sections 2–3:
+  * `PairingSum.lean`: the Cauchy coefficient bound behind the type formula (8);
+  * `ThreeLines.lean`: `Λ_u ≤ 1` for `0 ≤ u ≤ 1/2` (Hadamard three lines);
+  * `Stirling.lean`: the factorial ratio of (8) and the count of words by type;
+  * `KernelBound.lean`: `E|ker_ℓ A_N| ≤ e (e√d)^N 2^(N+ℓ²)`, hence the local kernel
+    bound (9) in degree three (`kernel_bound_three`).
 * `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds, and from
   Proposition 1.4.
 

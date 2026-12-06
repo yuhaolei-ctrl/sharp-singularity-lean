@@ -3,6 +3,7 @@ module
 public import SharpSingularity.Main
 public import SharpSingularity.Janson.GraphCount
 public import SharpSingularity.Stopping.Lemma31
+public import SharpSingularity.Prop14.Fourier
 
 /-!
 # Theorem 1.1 conditional on the witness bounds
@@ -37,5 +38,14 @@ theorem singularityAsymptotic_of_witness (d : ℕ) (hd : 3 ≤ d)
   exact singularityAsymptotic_of_stopping_witness d hd ⟨δ, hδ, hδd,
     hS δ hδ ((min_le_left _ _).trans (min_le_left _ _)),
     hW δ hδ ((min_le_left _ _).trans (min_le_right _ _))⟩
+
+/-- **Theorem 1.1, conditional on Proposition 1.4 only** (in the pairing model, for all
+small `δ`). -/
+theorem singularityAsymptotic_of_fourier (d : ℕ) (hd : 3 ≤ d)
+    (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → FourierEstimates d δ) :
+    SingularityAsymptotic d := by
+  obtain ⟨δ₁, hδ₁, hF⟩ := h
+  exact singularityAsymptotic_of_witness d hd ⟨δ₁, hδ₁, fun δ hδ hδ' =>
+    witnessBounds_of_pairing d (by omega) δ (pairingWitnessBounds_of_fourier d δ (hF δ hδ hδ'))⟩
 
 end SharpSingularity

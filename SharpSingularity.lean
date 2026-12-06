@@ -28,3 +28,6 @@ public import SharpSingularity.Stopping.PairCount
 public import SharpSingularity.Stopping.Event
 public import SharpSingularity.Stopping.Sum
 public import SharpSingularity.Stopping.Lemma31
+public import SharpSingularity.Prop14.Reduce
+public import SharpSingularity.Prop14.Orthogonality
+public import SharpSingularity.Prop14.Fourier

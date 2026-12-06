@@ -29,8 +29,8 @@ constant words. The expected number of lifted witnesses is then shown to be abou
 
 **The main theorem is still conditional.** The statement of Theorem 1.1 is
 formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. It is proved
-**from the paper's witness estimates (estimate (5) and Proposition 1.4), which
-appear as an explicit hypothesis**. The other two inputs, Lemma 1.2 (the twin
+**from Proposition 1.4 (the Fourier estimates (4)–(7)), stated in the pairing
+model, which appears as an explicit hypothesis**. The other two inputs, Lemma 1.2 (the twin
 count) and Lemma 3.1 (no small stopping sets), are now proved unconditionally.
 Their proofs go through a formalization of the configuration (pairing) model and
 of Janson's simplicity formula.
@@ -47,20 +47,29 @@ of Janson's simplicity formula.
 | `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional, for every `d ≥ 3` |
 | `stoppingSetBound` | Lemma 3.1: `n^(d-2) · P(∃ stopping set, 3 ≤ \|S\| ≤ δn) → 0` for all small `δ` | proved, every `d ≥ 3` |
 | `singularityAsymptotic_of_witness` | Theorem 1.1 given (5), Prop. 1.4 (for all small `δ`) | proved, conditional on `WitnessBounds` only, for every `d ≥ 3` |
+| `singularityAsymptotic_of_fourier` | Theorem 1.1 given Prop. 1.4, estimates (4)–(7), in the pairing model | proved, conditional on `FourierEstimates` only, for every `d ≥ 3` |
 
 The hypotheses of the conditional theorems are stated in the uniform simple-graph model:
 
 * `StoppingSetBound d δ` (Lemma 3.1): `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
   **Proved** for all small `δ` (`stoppingSetBound`).
-* `WitnessBounds d δ` (**not yet formalized**): estimate (5), plus Proposition 1.4 combined with Markov's
+* `WitnessBounds d δ` (derived from `FourierEstimates`, see below): estimate (5), plus Proposition 1.4 combined with Markov's
   inequality and Janson's simplicity formula. It says there is a `K` such that for
   every `B ≥ 1` there are primes `p_n ≠ r_n > d` and caps for which:
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
+* `FourierEstimates d δ` (Proposition 1.4, **not yet formalized**), in the pairing
+  model with a weight `w = P(G | σ) ∈ [0, 1]`: for every `B ≥ 1` there are primes
+  `p ≠ r > d`, `q = pr` with `B² n^(d-2) ≤ q² ≤ n⁴`, and caps such that
+  (4) `E[1 − w] = o(n^{-K})`, (5) `E #{far cap-exceeding x ∈ ker_p A} = o(n^{-K})`,
+  (6) `F_q(g, N_q; w) → 1` and (7) `max_{k≠0} |T_k| + |T_0 − F_q(g, N_q; w)| = O(e^{−cn})`.
+
 The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 `singularityAsymptotic_of_inputs` are discharged by `twinAsymptotic` and
-`stoppingSetBound`. Proving `WitnessBounds` still needs:
+`stoppingSetBound`, and `WitnessBounds` is derived from `FourierEstimates` by the
+orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer to the
+simple model. Proving `FourierEstimates` still needs:
 
 * local kernel bounds;
 * the Fourier-analytic estimates of Sections 2 and 4–6 and the appendix,
@@ -68,7 +77,7 @@ The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 
 ### Divergences from the paper
 
-* The main theorem is conditional on the witness bounds, as described above.
+* The main theorem is conditional on Proposition 1.4 (`FourierEstimates`), as described above.
 * Lemmas 1.2 and 3.1 are proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
 * The remaining analytic hypotheses are phrased in the simple-graph model. The paper proves
   them in the pairing model, with auxiliary tags in degree four, and transfers
@@ -130,7 +139,12 @@ The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
   * `P(U has ≥ k internal pairs) ≤ (d|U|)^{2k}/k! · (2/(nd))^k` (`PairCount.lean`);
   * summing over `U` gives `O(n^{−(d−1)})` for small `δ` (`Sum.lean`);
   * conditioning on simplicity via Janson's formula (`Lemma31.lean`).
-* `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds.
+* `SharpSingularity/Prop14/` reduces the witness bounds to Proposition 1.4:
+  * `Reduce.lean`: Markov's inequality and the transfer to the simple model;
+  * `Orthogonality.lean`: the exact identity (3);
+  * `Fourier.lean`: the forms `T_k`, `F_q` and the statement `FourierEstimates`.
+* `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds, and from
+  Proposition 1.4.
 
 ## Repository map
 

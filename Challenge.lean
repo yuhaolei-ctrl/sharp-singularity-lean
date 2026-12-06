@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Sharp singularity probabilities for random cubic and quartic graphs: the reduction
@@ -46,8 +48,11 @@ Janson's simplicity formula (1), whose graph-counting form is
 `tendsto_card_regularGraphs`. **Lemma 3.1 is now proved** (`stoppingSetBound`, for
 every `d ≥ 3` and all small `δ`) by a first-moment union bound over dense vertex sets in
 the pairing model. Hence `singularityAsymptotic_of_witness` derives Theorem 1.1 from the
-witness bounds alone; that remaining analytic input (estimate (5), Proposition 1.4, and
-the Fourier estimates behind them) is **not yet** formalized. The supporting deterministic theorems are
+witness bounds alone. Moreover the witness bounds are derived, via the orthogonality
+identity (3), Markov's inequality and the transfer to the simple model, from
+`FourierEstimates d δ`, the pairing-model statement of Proposition 1.4 (estimates (4)–(7));
+`singularityAsymptotic_of_fourier` derives Theorem 1.1 from it. Proposition 1.4 itself (the
+Fourier analysis of Sections 2 and 4–6 and the appendix) is **not yet** formalized. The supporting deterministic theorems are
 `isSingular_of_hasTwins` (twins give the lower bound mechanism),
 `lifting_congruences` (Lemma 1.3), and `totient_le_liftedWitnessCount`, the
 deterministic heart of the proof of Theorem 1.1: a singular twin-free graph with no
@@ -165,6 +170,121 @@ def WitnessBounds (d : ℕ) (δ : ℝ) : Prop :=
       K / B ^ 2
 
 
+/-! ## Proposition 1.4 in the pairing model
+
+The configuration (pairing) model on the stubs `Fin n × Fin d`, the Fourier forms `T_k` and
+`F_q(f, Y; w)` of Section 1, and the statement of Proposition 1.4 (estimates (4)–(7)). These
+definitions are copied verbatim from `SharpSingularity/Pairing/Basic.lean` and
+`SharpSingularity/Prop14/`. -/
+
+section Prop14
+
+open Finset Complex
+
+variable {n d : ℕ}
+
+/-- `σ` is a pairing of the stubs `Fin n × Fin d`: a fixed-point-free involution. -/
+def IsPairing (σ : Equiv.Perm (Fin n × Fin d)) : Prop :=
+  ∀ x, σ (σ x) = x ∧ σ x ≠ x
+
+/-- The finite set of all pairings of the stubs `Fin n × Fin d`. -/
+noncomputable def pairings (n d : ℕ) : Finset (Equiv.Perm (Fin n × Fin d)) := by
+  classical
+  exact univ.filter IsPairing
+
+/-- Multigraph adjacency matrix of a pairing: the number of ordered stub pairs `(i, j)`
+with `σ (u, i) = (v, j)` (so a loop contributes `2` to the diagonal). -/
+noncomputable def pairAdj (σ : Equiv.Perm (Fin n × Fin d)) (u v : Fin n) : ℕ := by
+  classical
+  exact (univ.filter fun ij : Fin d × Fin d => σ (u, ij.1) = (v, ij.2)).card
+
+/-- Integer (multigraph) adjacency matrix of a pairing; loops count twice. -/
+noncomputable def pairMat (σ : Equiv.Perm (Fin n × Fin d)) : Matrix (Fin n) (Fin n) ℤ :=
+  fun u v => (pairAdj σ u v : ℤ)
+
+/-- The far, cap-exceeding kernel vectors modulo `p` (the summands of (5)). -/
+def IsBadKernelVec (A : Matrix (Fin n) (Fin n) ℤ) (p t cap : ℕ) (x : Fin n → ZMod p) : Prop :=
+  A.map (Int.cast : ℤ → ZMod p) *ᵥ x = 0 ∧ ¬ NearConst t x ∧ CapExceeded cap x
+
+/-- The number of far, cap-exceeding kernel vectors modulo `p`. -/
+noncomputable def badKernelCount (A : Matrix (Fin n) (Fin n) ℤ) (p t cap : ℕ) : ℕ :=
+  Nat.card {x : Fin n → ZMod p // IsBadKernelVec A p t cap x}
+
+/-- Expectation of `f` under the uniform pairing. -/
+noncomputable def pairExp (n d : ℕ) (f : Equiv.Perm (Fin n × Fin d) → ℝ) : ℝ :=
+  (∑ σ ∈ pairings n d, f σ) / (pairings n d).card
+
+/-- `e_m(t) = exp(2πi t/m)` on `ℤ/mℤ`. -/
+noncomputable abbrev eM (m : ℕ) [NeZero m] : AddChar (ZMod m) ℂ := ZMod.stdAddChar
+
+/-- The integer quadratic form `xᵀ A x` at canonical representatives. -/
+def quadForm (A : Matrix (Fin n) (Fin n) ℤ) {q : ℕ} (x : Fin n → ZMod q) : ℤ :=
+  ∑ i, ∑ j, A i j * ((x i).val : ℤ) * ((x j).val : ℤ)
+
+/-- The twisted Fourier form `T_k(A)` of (3), for a fixed matrix. -/
+noncomputable def twistSum (A : Matrix (Fin n) (Fin n) ℤ) (q : ℕ) [NeZero q]
+    (g : (Fin n → ZMod q) → ℂ) (k : ZMod q) : ℂ :=
+  ((q : ℂ) ^ n)⁻¹ * ∑ x, ∑ y, g x * eM q (y ⬝ᵥ (A.map (Int.cast : ℤ → ZMod q) *ᵥ x)) *
+    eM (q ^ 2) (((k.val : ℤ) * quadForm A x : ℤ) : ZMod (q ^ 2))
+
+/-- Complex expectation under the uniform pairing. -/
+noncomputable def pairExpC (n d : ℕ) (f : Equiv.Perm (Fin n × Fin d) → ℂ) : ℂ :=
+  (∑ σ ∈ pairings n d, f σ) / (pairings n d).card
+
+/-- The admissibility gate `g(x) = g_p(x_p) 1_{D_r}(x_r)` of (2), `x ∈ (ℤ/prℤ)^n`. -/
+def witnessGate (p r t cap : ℕ) (x : Fin n → ZMod (p * r)) : Prop :=
+  (¬ NearConst t (fun i => (x i).cast : Fin n → ZMod p) ∧
+      ¬ CapExceeded cap (fun i => (x i).cast : Fin n → ZMod p)) ∧
+    ¬ NearConst t (fun i => (x i).cast : Fin n → ZMod r)
+
+/-- The gate as a `0/1` function. -/
+noncomputable def gateFun (p r t cap : ℕ) (x : Fin n → ZMod (p * r)) : ℂ := by
+  classical
+  exact if witnessGate p r t cap x then 1 else 0
+
+/-- `T_k` of (3). -/
+noncomputable def twistForm (n d q : ℕ) [NeZero q] (g : (Fin n → ZMod q) → ℂ)
+    (w : Equiv.Perm (Fin n × Fin d) → ℝ) (k : ZMod q) : ℂ :=
+  pairExpC n d fun σ => (w σ : ℂ) * twistSum (pairMat σ) q g k
+
+/-- `F_q(f, Y; w) = ∑_{y ∈ Y} E[w E_x f(x) e_q(yᵀAx)]`. -/
+noncomputable def fourierForm (n d q : ℕ) [NeZero q] (f : (Fin n → ZMod q) → ℂ)
+    (Y : (Fin n → ZMod q) → Prop) (w : Equiv.Perm (Fin n × Fin d) → ℝ) : ℂ := by
+  classical
+  exact pairExpC n d fun σ => (w σ : ℂ) * (((q : ℂ) ^ n)⁻¹ *
+    ∑ y ∈ univ.filter Y, ∑ x, f x * eM q (y ⬝ᵥ ((pairMat σ).map (Int.cast : ℤ → ZMod q) *ᵥ x)))
+
+/-- **Proposition 1.4** (with the parameter choices of Section 1): for every `B ≥ 1` there
+are primes `p ≠ r` exceeding `d` with `q = pr`, `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and a weight
+`w = P(G | σ) ∈ [0, 1]`, such that
+(4) `E[1 - w] = o(n^{-K})`, (5) `E ∑_{x ∈ ker_p A} g⁺_p(x) = o(n^{-K})` for every `K`,
+(6) `F_q(g, N_q; w) = 1 + o(1)`, and
+(7) `max_{k ≠ 0} |T_k| + |T_0 - F_q(g, N_q; w)| = O(e^{-cn})`. -/
+def FourierEstimates (d : ℕ) (δ : ℝ) : Prop :=
+  ∀ B : ℝ, 1 ≤ B → ∃ p r cap : ℕ → ℕ, ∃ w : ∀ n : ℕ, Equiv.Perm (Fin n × Fin d) → ℝ,
+    (∀ᶠ n in evenAtTop d, (p n).Prime ∧ (r n).Prime ∧ p n ≠ r n ∧ d < p n ∧ d < r n ∧
+        B ^ 2 * (n : ℝ) ^ (d - 2) ≤ ((p n * r n : ℕ) : ℝ) ^ 2 ∧
+        ((p n * r n : ℕ) : ℝ) ≤ (n : ℝ) ^ 2) ∧
+    (∀ n σ, 0 ≤ w n σ ∧ w n σ ≤ 1) ∧
+    (∀ K : ℕ, Tendsto (fun n : ℕ => (n : ℝ) ^ K * pairExp n d (fun σ => 1 - w n σ))
+      (evenAtTop d) (𝓝 0)) ∧
+    (∀ K : ℕ, Tendsto (fun n : ℕ => (n : ℝ) ^ K *
+        pairExp n d (fun σ => (badKernelCount (pairMat σ) (p n) ⌊δ * n⌋₊ (cap n) : ℝ)))
+      (evenAtTop d) (𝓝 0)) ∧
+    (∀ ε > 0, ∀ᶠ n in evenAtTop d, ∀ [NeZero (p n * r n)],
+      ‖fourierForm n d (p n * r n) (gateFun (p n) (r n) ⌊δ * n⌋₊ (cap n))
+          (NearConst ⌊δ * n⌋₊) (w n) - 1‖ ≤ ε) ∧
+    (∃ c > 0, ∃ C : ℝ, ∀ᶠ n in evenAtTop d, ∀ [NeZero (p n * r n)],
+      (∀ k : ZMod (p n * r n), k ≠ 0 →
+        ‖twistForm n d (p n * r n) (gateFun (p n) (r n) ⌊δ * n⌋₊ (cap n)) (w n) k‖ ≤
+          C * Real.exp (-(c * n))) ∧
+      ‖twistForm n d (p n * r n) (gateFun (p n) (r n) ⌊δ * n⌋₊ (cap n)) (w n) 0 -
+          fourierForm n d (p n * r n) (gateFun (p n) (r n) ⌊δ * n⌋₊ (cap n))
+            (NearConst ⌊δ * n⌋₊) (w n)‖ ≤ C * Real.exp (-(c * n)))
+
+end Prop14
+
+
 /-! ## Compared theorems -/
 
 /-- **Theorem 1.1, conditional on the analytic inputs.** For every degree `d ≥ 1`, the
@@ -230,6 +350,14 @@ theorem stoppingSetBound (d : ℕ) (hd : 3 ≤ d) :
 /-- **Theorem 1.1, conditional on the witness bounds only** (for all small `δ`). -/
 theorem singularityAsymptotic_of_witness (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → WitnessBounds d δ) :
+    SingularityAsymptotic d := by
+  sorry
+
+/-- **Theorem 1.1, conditional on Proposition 1.4 only** (in the pairing model, for all
+small `δ`): Lemmas 1.2 and 3.1, the orthogonality identity (3), Markov's inequality and the
+transfer to the simple model are proved. -/
+theorem singularityAsymptotic_of_fourier (d : ℕ) (hd : 3 ≤ d)
+    (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → FourierEstimates d δ) :
     SingularityAsymptotic d := by
   sorry
 

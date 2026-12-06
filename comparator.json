@@ -7,7 +7,10 @@
     "SharpSingularity.lifting_congruences",
     "SharpSingularity.totient_le_liftedWitnessCount",
     "SharpSingularity.twinConst_three",
-    "SharpSingularity.twinConst_four"
+    "SharpSingularity.twinConst_four",
+    "SharpSingularity.tendsto_card_regularGraphs",
+    "SharpSingularity.twinAsymptotic",
+    "SharpSingularity.singularityAsymptotic_of_stopping_witness"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

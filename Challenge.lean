@@ -8,6 +8,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Analysis.Complex.Exponential
 
 /-!
 # Sharp singularity probabilities for random cubic and quartic graphs: the reduction
@@ -38,8 +40,12 @@ estimates as explicit hypotheses:
   `P(L_q(A) ≥ φ(q)) ≤ K B^(-2) n^(2-d)` for moduli `q = p r` chosen depending on `B`.
 
 The headline theorem `singularityAsymptotic_of_inputs` states that these inputs
-imply Theorem 1.1 (for every `d ≥ 1`). It is a conditional result: **the analytic
-inputs themselves are not formalized.** The supporting deterministic theorems are
+imply Theorem 1.1 (for every `d ≥ 1`). **Lemma 1.2 is now proved** (`twinAsymptotic`,
+for every `d ≥ 3`), via a formalization of the configuration (pairing) model and of
+Janson's simplicity formula (1), whose graph-counting form is
+`tendsto_card_regularGraphs`; hence `singularityAsymptotic_of_stopping_witness`
+derives Theorem 1.1 from Lemma 3.1 and the witness bounds alone. Those two remaining
+analytic inputs are **not** formalized. The supporting deterministic theorems are
 `isSingular_of_hasTwins` (twins give the lower bound mechanism),
 `lifting_congruences` (Lemma 1.3), and `totient_le_liftedWitnessCount`, the
 deterministic heart of the proof of Theorem 1.1: a singular twin-free graph with no
@@ -191,6 +197,26 @@ theorem totient_le_liftedWitnessCount {n d p r t cap : ℕ} {G : SimpleGraph (Fi
     (hsing : IsSingular G) (htw : ¬ HasTwins G) (hst : ¬ HasSmallStopping G t)
     (hbad : ¬ BadKernel G p t cap) :
     (p * r).totient ≤ liftedWitnessCount G p r t cap := by
+  sorry
+
+/-- **Janson's formula, counting form** (Bender–Canfield, Bollobás). For fixed `d ≥ 1`,
+`#{simple d-regular graphs on [n]} · (d!)^n / (nd - 1)!! → exp (-(d² - 1)/4)` as `n → ∞`
+with `n d` even. -/
+theorem tendsto_card_regularGraphs (d : ℕ) (hd : 1 ≤ d) :
+    Tendsto (fun n : ℕ => ((regularGraphs n d).card * d.factorial ^ n : ℝ) /
+      (n * d - 1).doubleFactorial) (evenAtTop d)
+      (𝓝 (Real.exp (-(((d : ℝ) ^ 2 - 1) / 4)))) := by
+  sorry
+
+/-- **Lemma 1.2 (the twin count).** For every `d ≥ 3`,
+`n^(d-2) · P(G_{n,d} has a twin pair) → c_d = d!/2 · ((d-1)/d)^d`. -/
+theorem twinAsymptotic (d : ℕ) (hd : 3 ≤ d) : TwinAsymptotic d := by
+  sorry
+
+/-- **Theorem 1.1, conditional on Lemma 3.1 and the witness bounds only.** -/
+theorem singularityAsymptotic_of_stopping_witness (d : ℕ) (hd : 3 ≤ d)
+    (h : ∃ δ : ℝ, 0 < δ ∧ δ * d < 1 ∧ StoppingSetBound d δ ∧ WitnessBounds d δ) :
+    SingularityAsymptotic d := by
   sorry
 
 /-- `c_3 = 8/9`. -/

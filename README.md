@@ -27,10 +27,12 @@ constant words. The expected number of lifted witnesses is then shown to be abou
 
 ## What is formalized
 
-**This formalization is conditional.** The statement of Theorem 1.1 is
-formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. The headline
-theorem then proves that statement **from the paper's analytic estimates, which
-appear as explicit hypotheses**.
+**The main theorem is still conditional.** The statement of Theorem 1.1 is
+formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. It is proved
+**from two of the paper's analytic estimates, which appear as explicit
+hypotheses**. The third input, Lemma 1.2 (the twin count), is now proved
+unconditionally. Its proof goes through a formalization of the configuration
+(pairing) model and of Janson's simplicity formula.
 
 | Lean declaration (in `Challenge.lean`) | Paper | Status |
 |---|---|---|
@@ -39,11 +41,13 @@ appear as explicit hypotheses**.
 | `lifting_congruences` | Lemma 1.3 (lifting) | proved |
 | `totient_le_liftedWitnessCount` | the deterministic step `L_q(A) ≥ φ(q)` in the proof of Thm 1.1 | proved |
 | `twinConst_three`, `twinConst_four` | `c_3 = 8/9`, `c_4 = 243/64` | proved |
+| `tendsto_card_regularGraphs` | Janson's formula (1), counting form: `#reg(n,d) · (d!)^n / (nd−1)!! → e^{−(d²−1)/4}` | proved, every `d ≥ 1` |
+| `twinAsymptotic` | Lemma 1.2: `n^(d-2) · P(∃ twin pair) → c_d` | proved, every `d ≥ 3` |
+| `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the two hypotheses below, for every `d ≥ 3` |
 
-The hypotheses are stated in the uniform simple-graph model and are **not
-formalized**:
+The remaining hypotheses are stated in the uniform simple-graph model and are
+**not formalized**:
 
-* `TwinAsymptotic d` (Lemma 1.2): `n^(d-2) · P(∃ twin pair) → c_d`.
 * `StoppingSetBound d δ` (Lemma 3.1): `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
 * `WitnessBounds d δ`: estimate (5), plus Proposition 1.4 combined with Markov's
   inequality and Janson's simplicity formula. It says there is a `K` such that for
@@ -51,15 +55,20 @@ formalized**:
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
-Proving these unconditionally needs the pairing model, Janson's simplicity
-asymptotics, local kernel bounds and the Fourier-analytic estimates of Sections
-2 and 4–6 and the appendix, including the Eisner–Tao inverse theorem. None of
-this is currently available in Mathlib.
+The hypothesis `TwinAsymptotic d` of `singularityAsymptotic_of_inputs` is
+discharged by `twinAsymptotic`. Proving the other two still needs:
+
+* pattern bounds for stopping sets;
+* local kernel bounds;
+* the Fourier-analytic estimates of Sections 2 and 4–6 and the appendix,
+  including the Eisner–Tao inverse theorem.
 
 ### Divergences from the paper
 
-* The main theorem is conditional, as described above.
-* The analytic hypotheses are phrased in the simple-graph model. The paper proves
+* The main theorem is conditional on Lemma 3.1 and the witness bounds, as
+  described above.
+* Lemma 1.2 is proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
+* The remaining analytic hypotheses are phrased in the simple-graph model. The paper proves
   them in the pairing model, with auxiliary tags in degree four, and transfers
   them using Janson's formula.
 * `WitnessBounds` records only primality, `p ≠ r` and `p, r > d`. It drops the
@@ -91,6 +100,30 @@ this is currently available in Mathlib.
   * `P(singular) = P(twins) + P(singular, twin-free)`;
   * a union bound on the twin-free part;
   * `B → ∞`.
+* `SharpSingularity/Pairing/` builds the configuration model on the stubs
+  `Fin n × Fin d`:
+  * the transfer identity: each simple graph has `(d!)^n` pairings;
+  * `#pairings = (nd − 1)!!`;
+  * pattern probabilities, via the extension principle for partial matchings.
+* `SharpSingularity/Prob/Moments.lean` gives a Poisson limit from binomial
+  moments, using Bonferroni inequalities.
+* `SharpSingularity/Janson/` proves Janson's formula for general stub systems
+  with bounded degrees: if `L/N → λ`, then `P(no loops or multiple edges) →
+  e^{−λ−λ²}`. It works by:
+  * labels for loops and double edges;
+  * a vertex-deficit inequality;
+  * an overlap bound.
+
+  It then specialises to `d`-regular graphs (`Regular.lean`, `GraphCount.lean`)
+  and to residual stub systems (`Residual.lean`).
+* `SharpSingularity/Twin/` proves Lemma 1.2:
+  * twin patterns and their count;
+  * the first moment with simplicity, via residual Janson applied uniformly;
+  * the second moment `O(n^{4−2d})`, via a deficit argument and grouping by
+    vertex set;
+  * a Bonferroni sandwich.
+* `SharpSingularity/Reduction.lean` derives Theorem 1.1 from Lemma 3.1 and the
+  witness bounds.
 
 ## Repository map
 

@@ -59,7 +59,8 @@ The hypotheses of the conditional theorems are stated in the uniform simple-grap
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
-* `FourierEstimates d δ` (Proposition 1.4, **not yet formalized**), in the pairing
+* `FourierEstimates d δ` (Proposition 1.4, **partly formalized**: estimate (7) in degree
+  three is proved, see below), in the pairing
   model with a weight `w = P(G | σ) ∈ [0, 1]`: for every `B ≥ 1` there are primes
   `p ≠ r > d`, `q = pr` with `B² n^(d-2) ≤ q² ≤ n⁴`, and caps such that
   (4) `E[1 − w] = o(n^{-K})`, (5) `E #{far cap-exceeding x ∈ ker_p A} = o(n^{-K})`,
@@ -71,10 +72,13 @@ The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer to the
 simple model. Proving `FourierEstimates` still needs:
 
-* the local kernel bound (9) in degree four (degree three is proved, `kernel_bound_three`);
-* the Fourier-analytic estimates of Sections 4–6 and the appendix. The uniform coset gap
-  (Lemma 2.1) is proved (`coset_gap`) by an elementary argument, without the Eisner–Tao
-  inverse theorem.
+* in degree three: estimates (5) and (6), i.e. the near-dual analysis of Section 4 (the
+  weighted kernel bound (10) of Lemma 3.1, Lemma 4.1 and the occupancy Fourier bound (13));
+  estimate (7) is proved (`fourier7_three`), and (4) is trivial with `w ≡ 1`;
+* in degree four: the local kernel bound (9), Section 6 and the appendix.
+
+The uniform coset gap (Lemma 2.1) is proved (`coset_gap`) by an elementary argument, without
+the Eisner–Tao inverse theorem.
 
 ### Divergences from the paper
 
@@ -160,6 +164,16 @@ simple model. Proving `FourierEstimates` still needs:
     * `Λ_{1/2} ≈ 1` makes `|M^{-1/2}ψ̂|² ≈ π` nearly invariant under typical differences;
     * a spectral gap turns `{|π̂| ≥ 1/2}` into a subgroup `S`;
     * `π` then concentrates on a coset of `H = S^⊥`, and `H = H^⊥`.
+* `SharpSingularity/TypeSum/` proves estimate (7) in degree three (`Twist3.lean`,
+  `fourier7_three`):
+  * `TwistGroup.lean` (in `Section2/`): the group `Γ_k` and its bicharacter;
+  * `Words.lean`: `T_k` as a sum over label words; Lemma 2.1 per word;
+  * `FarType.lean`: admitted words have `δ`-far types;
+  * `OpBound.lean`, `BlockBound.lean`, `LargeWord.lean`, `LargeF0.lean`: the Section 5
+    large-alphabet bound, (14) and the block-table bound (15) combined as `(14)^{2/3}(15)^{1/3}`;
+  * `TypeCount.lean`, `Asymp.lean`: summation over types and the support asymptotics;
+  * `Params.lean`: the Bertrand moduli `p ≈ n^{0.49}`, `r ≈ B√n/p`;
+  * `Occupancy.lean`: counting forms of the occupancy bounds.
 * `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds, and from
   Proposition 1.4.
 

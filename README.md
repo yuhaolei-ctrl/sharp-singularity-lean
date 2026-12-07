@@ -20,10 +20,14 @@ P(det A_{n,d} = 0) = ( d!/2 · ((d-1)/d)^d + o(1) ) · n^(2-d)      (n d even),
 so `c_3 = 8/9` and `c_4 = 243/64`. The lower bound comes from *twins*: pairs of
 vertices with identical neighbourhoods. For the upper bound, the paper takes a
 primitive integer null vector of `A`. Its unit multiples, reduced modulo
-`q = p r`, give at least `φ(q)` *lifted witnesses*: vectors `x` with
-`A x ≡ 0 (mod q)` and `xᵀ A x ≡ 0 (mod q²)`, whose reductions are far from
-constant words. The expected number of lifted witnesses is then shown to be about
-`1/q` by Fourier analysis.
+`q = p r`, give at least `φ(q)` *lifted witnesses*. A lifted witness is a vector
+`x ∈ (ℤ/qℤ)^n` with `A x ≡ 0 (mod q)` and `xᵀ A x ≡ 0 (mod q²)` whose reduction mod `p`
+is far from constant words and does not exceed the occupancy cap (no residue occurs more
+than `cap` times), and whose reduction mod `r` is far from constant words. The bound
+`L_q(A) ≥ φ(q)` holds when the graph is singular and twin-free, has no stopping set `S`
+with `3 ≤ |S| ≤ t`, `d t < n`, `p, r > d` are primes, and the bad kernel event of (5)
+fails. The expected number of lifted witnesses is then shown to be about `1/q` by
+Fourier analysis.
 
 ## What is formalized
 
@@ -44,18 +48,18 @@ conditionally, from the pairing-model Fourier estimates (`FourierEstimates 4 δ`
 | Lean declaration (in `Challenge.lean`) | Paper | Status |
 |---|---|---|
 | `singular_prob_cubic`, `singularityAsymptotic_three` | Theorem 1.1, `d = 3` | **proved, unconditional** |
-| `singularityAsymptotic_of_inputs` | Theorem 1.1 given Lemma 1.2, Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the three hypotheses below, for every `d ≥ 1` |
+| `singularityAsymptotic_of_inputs` | Theorem 1.1 given Lemma 1.2, Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the three hypotheses below (Lemma 3.1 and the witness bounds at one common `δ` with `0 < δ < 1/d`), for every `d ≥ 1` |
 | `isSingular_of_hasTwins` | twin pair ⇒ null vector `e_u − e_v` | proved |
 | `lifting_congruences` | Lemma 1.3 (lifting) | proved |
-| `totient_le_liftedWitnessCount` | the deterministic step `L_q(A) ≥ φ(q)` in the proof of Thm 1.1 | proved |
+| `totient_le_liftedWitnessCount` | the deterministic step `L_q(A) ≥ φ(q)` in the proof of Thm 1.1 (singular, twin-free, no stopping set with `3 ≤ \|S\| ≤ t`, `d t < n`, primes `p, r > d`, no bad kernel event) | proved |
 | `twinConst_three`, `twinConst_four` | `c_3 = 8/9`, `c_4 = 243/64` | proved |
-| `tendsto_card_regularGraphs` | Janson's formula (1), counting form: `#reg(n,d) · (d!)^n / (nd−1)!! → e^{−(d²−1)/4}` | proved, every `d ≥ 1` |
+| `tendsto_card_regularGraphs` | Janson's formula (1), counting form: `#reg(n,d) · (d!)^n / (nd−1)!! → e^{−(d²−1)/4}` | proved, every `d ≥ 1`; used to transfer pairing estimates to simple graphs |
 | `twinAsymptotic` | Lemma 1.2: `n^(d-2) · P(∃ twin pair) → c_d` | proved, every `d ≥ 3` |
-| `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional, for every `d ≥ 3` |
+| `singularityAsymptotic_of_stopping_witness` | Theorem 1.1 given Lemma 3.1, (5), Prop. 1.4 | proved, conditional (both at one common `δ` with `0 < δ < 1/d`), for every `d ≥ 3` |
 | `stoppingSetBound` | Lemma 3.1: `n^(d-2) · P(∃ stopping set, 3 ≤ \|S\| ≤ δn) → 0` for all small `δ` | proved, every `d ≥ 3` |
 | `singularityAsymptotic_of_witness` | Theorem 1.1 given (5), Prop. 1.4 (for all small `δ`) | proved, conditional on `WitnessBounds` only, for every `d ≥ 3` |
-| `singularityAsymptotic_of_fourier` | Theorem 1.1 given Prop. 1.4, estimates (4)–(7), in the pairing model | proved, conditional on `FourierEstimates` only, for every `d ≥ 3` |
-| `coset_gap` | Lemma 2.1 (uniform coset gap) | proved, without Eisner–Tao |
+| `singularityAsymptotic_of_fourier` | Theorem 1.1 given Prop. 1.4, estimates (4)–(7), as uniform-pairing expectations | proved, conditional on `FourierEstimates d δ` for all small `δ > 0` (any weight in `[0, 1]`), for every `d ≥ 3` |
+| `coset_gap` | Lemma 2.1 (uniform coset gap), for `0 < δ ≤ 1` | proved, without Eisner–Tao |
 | `kernel_bound_three` | local kernel bound (9), `d = 3` | proved |
 
 In degree three, Proposition 1.4 is proved in the library in the paper's order of constants
@@ -63,28 +67,38 @@ In degree three, Proposition 1.4 is proved in the library in the paper's order o
 (`SharpSingularity/Main3.lean`), and `singularityAsymptotic_of_fourierB`
 (`SharpSingularity/ReductionB.lean`) turns this into Theorem 1.1.
 
-The hypotheses of the conditional theorems are stated in the uniform simple-graph model:
+The hypotheses of the conditional theorems live in two different models:
 
-* `StoppingSetBound d δ` (Lemma 3.1): `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
+* `StoppingSetBound d δ` (Lemma 3.1), a probability for the uniform random simple
+  `d`-regular graph: `n^(d-2) · P(∃ stopping set S, 3 ≤ |S| ≤ δn) → 0`.
   **Proved** for all small `δ` (`stoppingSetBound`).
-* `WitnessBounds d δ` (derived from `FourierEstimates`, see below): estimate (5), plus Proposition 1.4 combined with Markov's
-  inequality and Janson's simplicity formula. It says there is a `K` such that for
-  every `B ≥ 1` there are primes `p_n ≠ r_n > d` and caps for which:
+* `WitnessBounds d δ`, also probabilities for the uniform random simple `d`-regular graph:
+  estimate (5), plus Proposition 1.4 combined with Markov's inequality and the transfer from
+  pairings to simple graphs. It says there is a `K` such that for every `B ≥ 1` there are
+  primes `p_n ≠ r_n > d` and caps for which:
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
-* `FourierEstimates d δ` (Proposition 1.4; **proved in degree three** in its `δ`-after-`B` form
-  `FourierEstimatesB 3`, open in degree four), in the pairing
-  model with a weight `w = P(G | σ) ∈ [0, 1]`: for every `B ≥ 1` there are primes
-  `p ≠ r > d`, `q = pr` with `B² n^(d-2) ≤ q² ≤ n⁴`, and caps such that
+  `singularityAsymptotic_of_inputs` and `singularityAsymptotic_of_stopping_witness` need
+  `StoppingSetBound d δ` and `WitnessBounds d δ` at one common cutoff `δ` with `0 < δ < 1/d`.
+* `FourierEstimates d δ` (Proposition 1.4; **proved in degree three** in its `δ`-after-`B`
+  form `FourierEstimatesB 3`, open in degree four) consists of expectations over a uniform
+  pairing of the stubs `Fin n × Fin d`, not simple-graph probabilities. For every `B ≥ 1`
+  there are primes `p ≠ r > d`, `q = pr` with `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and a
+  pairing-dependent weight `w_n(σ) ∈ [0, 1]` such that
   (4) `E[1 − w] = o(n^{-K})`, (5) `E #{far cap-exceeding x ∈ ker_p A} = o(n^{-K})`,
   (6) `F_q(g, N_q; w) → 1` and (7) `max_{k≠0} |T_k| + |T_0 − F_q(g, N_q; w)| = O(e^{−cn})`.
+  Any weight with values in `[0, 1]` that satisfies these estimates is allowed. The paper's
+  weight `w = P(G | σ)` (the conditional probability of its graph-and-tag event) is one
+  choice; the degree-three proof uses `w ≡ 1`. `singularityAsymptotic_of_fourier` needs
+  `FourierEstimates d δ` for all sufficiently small `δ > 0`.
 
 The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 `singularityAsymptotic_of_inputs` are discharged by `twinAsymptotic` and
 `stoppingSetBound`, and `WitnessBounds` is derived from `FourierEstimates` by the
-orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer to the
-simple model. In degree three all of Proposition 1.4 is proved (with `δ` depending on `B`,
+orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer from
+uniform pairings to uniform simple graphs, which uses Janson's formula (proved in the
+library). In degree three all of Proposition 1.4 is proved (with `δ` depending on `B`,
 via the `…B` variants of these statements). Degree four still needs the local kernel bound (9)
 for `d = 4`, Section 6 and the appendix.
 
@@ -100,9 +114,10 @@ the Eisner–Tao inverse theorem.
   (no graph mask), the Bertrand moduli `p ∈ (n^0.49, 2n^0.49+2]`, `r ≈ B√n/p` and the cap
   `⌊n^0.99⌋`; Lemma 4.1 is proved in its mode-zero form, nonzero modes being handled by (13).
 * Lemmas 1.2 and 3.1 are proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
-* The remaining analytic hypotheses are phrased in the simple-graph model. The paper proves
-  them in the pairing model, with auxiliary tags in degree four, and transfers
-  them using Janson's formula.
+* `StoppingSetBound` and `WitnessBounds` are phrased as simple-graph probabilities, while
+  `FourierEstimates` is phrased as uniform-pairing expectations with an arbitrary weight in
+  `[0, 1]`, not specifically the paper's `P(G | σ)` (which uses auxiliary tags in degree
+  four). The transfer from pairings to simple graphs via Janson's formula is proved.
 * `WitnessBounds` records only primality, `p ≠ r` and `p, r > d`. It drops the
   paper's size constraints on `p`, `r` and the occupancy caps.
 * The conditional theorem holds for every `d ≥ 1`, not only for `d ∈ {3, 4}`.
@@ -151,8 +166,10 @@ the Eisner–Tao inverse theorem.
 * `SharpSingularity/Twin/` proves Lemma 1.2:
   * twin patterns and their count;
   * the first moment with simplicity, via residual Janson applied uniformly;
-  * the second moment `O(n^{4−2d})`, via a deficit argument and grouping by
-    vertex set;
+  * the second binomial moment `E[C(X,2)] = O(n^{4−2d})`, where `X` is the number of
+    realised twin patterns in a uniform pairing (`twin_second_moment_le`, hence
+    `n^(d-2) · E[C(X,2)] → 0`, `tendsto_twinS`), via a deficit argument and grouping by
+    vertex set. It controls the pairs of distinct patterns in the Bonferroni sandwich;
   * a Bonferroni sandwich.
 * `SharpSingularity/Stopping/` proves Lemma 3.1:
   * a stopping set `S` forces `U = S ∪ N(S)` with `2|U| ≤ (d+2)|S|` and at least
@@ -173,9 +190,9 @@ the Eisner–Tao inverse theorem.
   * `Bichar.lean`: Fourier analysis for a symmetric nondegenerate bicharacter `W`;
   * `ThreeLinesInterp.lean`: `Λ_u ≤ Λ_0^{1-2u} Λ_{1/2}^{2u}`;
   * `CosetGap.lean`: **Lemma 2.1** (`coset_gap`). For a law `π` that is `δ`-far from all
-    cosets of self-dual subgroups,
-    `|∑ W(a,b)(π_aπ_b)^{1-u} ζ_a ζ_b| ≤ (1-(δ/1000)²)^{min(2u,1-2u)} M^u`, uniformly in the
-    group. The proof does not use Eisner–Tao:
+    cosets of self-dual subgroups, with `0 < δ ≤ 1`,
+    `|∑ W(a,b)(π_aπ_b)^{1-u} ζ_a ζ_b| ≤ (1-(δ/1000)²)^{min(2u,1-2u)} M^u` for
+    `0 ≤ u ≤ 1/2` and `|ζ_a| = 1`, uniformly in the group. The proof does not use Eisner–Tao:
     * a box-norm step shows that `Λ_0 ≈ 1` forces `E|π̂(a-a')|² ≈ 1`;
     * `Λ_{1/2} ≈ 1` makes `|M^{-1/2}ψ̂|² ≈ π` nearly invariant under typical differences;
     * a spectral gap turns `{|π̂| ≥ 1/2}` into a subgroup `S`;

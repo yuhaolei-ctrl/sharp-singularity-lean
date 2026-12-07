@@ -5,8 +5,9 @@ public import SharpSingularity.Prop14.Orthogonality
 /-!
 # Proposition 1.4 (Fourier estimates) and the witness bounds
 
-The Fourier forms of the paper, in the pairing model with a weight `w(σ) ∈ [0, 1]`
-(`w = P(G | σ)`, the conditional probability of the graph-and-tag event given the pairing):
+The Fourier forms of the paper, as expectations over a uniform pairing `σ`, with a
+pairing-dependent weight `w(σ) ∈ [0, 1]` (the paper takes `w = P(G | σ)`, the conditional
+probability of its graph-and-tag event given the pairing; any weight in `[0, 1]` is allowed):
 
 * `T_k = q^{-n} ∑_{x,y} g(x) E[w e_q(yᵀAx) e_{q²}(k xᵀAx)]` (`twistForm`);
 * `F_q(f, Y; w) = ∑_{y ∈ Y} E[w E_x f(x) e_q(yᵀAx)]` (`fourierForm`), `x` uniform.
@@ -53,12 +54,16 @@ noncomputable def fourierForm (n d q : ℕ) [NeZero q] (f : (Fin n → ZMod q) �
   exact pairExpC n d fun σ => (w σ : ℂ) * (((q : ℂ) ^ n)⁻¹ *
     ∑ y ∈ univ.filter Y, ∑ x, f x * eM q (y ⬝ᵥ ((pairMat σ).map (Int.cast : ℤ → ZMod q) *ᵥ x)))
 
-/-- **Proposition 1.4** (with the parameter choices of Section 1): for every `B ≥ 1` there
-are primes `p ≠ r` exceeding `d` with `q = pr`, `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and a weight
-`w = P(G | σ) ∈ [0, 1]`, such that
+/-- **Proposition 1.4** (with the parameter choices of Section 1), as expectations over a
+uniform pairing `σ` of the stubs `Fin n × Fin d`: for every `B ≥ 1` there are primes `p ≠ r`
+exceeding `d` with `q = pr`, `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and some pairing-dependent weight
+`w_n(σ) ∈ [0, 1]`, such that
 (4) `E[1 - w] = o(n^{-K})`, (5) `E ∑_{x ∈ ker_p A} g⁺_p(x) = o(n^{-K})` for every `K`,
 (6) `F_q(g, N_q; w) = 1 + o(1)`, and
-(7) `max_{k ≠ 0} |T_k| + |T_0 - F_q(g, N_q; w)| = O(e^{-cn})`. -/
+(7) `max_{k ≠ 0} |T_k| + |T_0 - F_q(g, N_q; w)| = O(e^{-cn})`.
+Any weight with values in `[0, 1]` is allowed. The paper's weight `w = P(G | σ)` (the
+conditional probability of its graph-and-tag event given the pairing) is one choice; the
+degree-three proof uses `w ≡ 1`. -/
 def FourierEstimates (d : ℕ) (δ : ℝ) : Prop :=
   ∀ B : ℝ, 1 ≤ B → ∃ p r cap : ℕ → ℕ, ∃ w : ∀ n : ℕ, Equiv.Perm (Fin n × Fin d) → ℝ,
     (∀ᶠ n in evenAtTop d, (p n).Prime ∧ (r n).Prime ∧ p n ≠ r n ∧ d < p n ∧ d < r n ∧

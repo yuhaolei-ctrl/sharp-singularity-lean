@@ -253,12 +253,16 @@ noncomputable def fourierForm (n d q : ℕ) [NeZero q] (f : (Fin n → ZMod q) �
   exact pairExpC n d fun σ => (w σ : ℂ) * (((q : ℂ) ^ n)⁻¹ *
     ∑ y ∈ univ.filter Y, ∑ x, f x * eM q (y ⬝ᵥ ((pairMat σ).map (Int.cast : ℤ → ZMod q) *ᵥ x)))
 
-/-- **Proposition 1.4** (with the parameter choices of Section 1): for every `B ≥ 1` there
-are primes `p ≠ r` exceeding `d` with `q = pr`, `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and a weight
-`w = P(G | σ) ∈ [0, 1]`, such that
+/-- **Proposition 1.4** (with the parameter choices of Section 1), as expectations over a
+uniform pairing `σ` of the stubs `Fin n × Fin d`: for every `B ≥ 1` there are primes `p ≠ r`
+exceeding `d` with `q = pr`, `B² n^(d-2) ≤ q² ≤ n⁴`, caps, and some pairing-dependent weight
+`w_n(σ) ∈ [0, 1]`, such that
 (4) `E[1 - w] = o(n^{-K})`, (5) `E ∑_{x ∈ ker_p A} g⁺_p(x) = o(n^{-K})` for every `K`,
 (6) `F_q(g, N_q; w) = 1 + o(1)`, and
-(7) `max_{k ≠ 0} |T_k| + |T_0 - F_q(g, N_q; w)| = O(e^{-cn})`. -/
+(7) `max_{k ≠ 0} |T_k| + |T_0 - F_q(g, N_q; w)| = O(e^{-cn})`.
+Any weight with values in `[0, 1]` is allowed. The paper's weight `w = P(G | σ)` (the
+conditional probability of its graph-and-tag event given the pairing) is one choice; the
+degree-three proof uses `w ≡ 1`. -/
 def FourierEstimates (d : ℕ) (δ : ℝ) : Prop :=
   ∀ B : ℝ, 1 ≤ B → ∃ p r cap : ℕ → ℕ, ∃ w : ∀ n : ℕ, Equiv.Perm (Fin n × Fin d) → ℝ,
     (∀ᶠ n in evenAtTop d, (p n).Prime ∧ (r n).Prime ∧ p n ≠ r n ∧ d < p n ∧ d < r n ∧
@@ -316,9 +320,11 @@ end Section2
 /-! ## Compared theorems -/
 
 /-- **Theorem 1.1, conditional on the analytic inputs.** For every degree `d ≥ 1`, the
-twin asymptotic (Lemma 1.2), the stopping-set bound (Lemma 3.1) and the witness bounds
-(estimate (5) and Proposition 1.4) imply
-`n^(d-2) · P(det A_{n,d} = 0) → d!/2 · ((d-1)/d)^d` along `n d` even. -/
+twin asymptotic (Lemma 1.2), together with the stopping-set bound (Lemma 3.1) and the
+witness bounds (estimate (5) and Proposition 1.4) at one common cutoff `δ` with
+`0 < δ < 1/d` (`δ d < 1`), implies
+`n^(d-2) · P(det A_{n,d} = 0) → d!/2 · ((d-1)/d)^d` along `n d` even. All three hypotheses
+are probabilities for the uniform random simple `d`-regular graph. -/
 theorem singularityAsymptotic_of_inputs (d : ℕ) (hd : 1 ≤ d) (htwin : TwinAsymptotic d)
     (h : ∃ δ : ℝ, 0 < δ ∧ δ * d < 1 ∧ StoppingSetBound d δ ∧ WitnessBounds d δ) :
     SingularityAsymptotic d := by
@@ -337,10 +343,13 @@ theorem lifting_congruences {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.I
     (∀ i, q ∣ (A *ᵥ x) i) ∧ q ^ 2 ∣ ∑ i, ∑ j, A i j * x i * x j := by
   sorry
 
-/-- **The deterministic core of the proof of Theorem 1.1.** For a singular, twin-free
-simple `d`-regular graph (`d ≥ 1`) with no stopping set of size in `[3, t]`, `d t < n`,
-and primes `p, r > d` such that the bad kernel event of (5) fails, the lifted witness
-count satisfies `L_{pr}(A) ≥ φ(pr)`. -/
+/-- **The deterministic core of the proof of Theorem 1.1.** Let `G` be a singular simple
+`d`-regular graph (`d ≥ 1`) that is twin-free and has no stopping set `S` with
+`3 ≤ |S| ≤ t`, where `d t < n`, let `p, r > d` be primes, and suppose the bad kernel event
+of (5) fails (no null vector mod `p` is both far from constants and cap-exceeding). Then
+the number of lifted witnesses (`IsLiftedWitness`: reduction mod `p` far from constants
+and within the occupancy cap, reduction mod `r` far from constants, `A x ≡ 0 (mod pr)`,
+`xᵀ A x ≡ 0 (mod (pr)²)`) satisfies `L_{pr}(A) ≥ φ(pr)`. -/
 theorem totient_le_liftedWitnessCount {n d p r t cap : ℕ} {G : SimpleGraph (Fin n)}
     (hG : G ∈ regularGraphs n d) (hd : 1 ≤ d) (hp : p.Prime) (hr : r.Prime)
     (hdp : d < p) (hdr : d < r) (hdt : d * t < n)
@@ -363,7 +372,9 @@ theorem tendsto_card_regularGraphs (d : ℕ) (hd : 1 ≤ d) :
 theorem twinAsymptotic (d : ℕ) (hd : 3 ≤ d) : TwinAsymptotic d := by
   sorry
 
-/-- **Theorem 1.1, conditional on Lemma 3.1 and the witness bounds only.** -/
+/-- **Theorem 1.1, conditional on Lemma 3.1 and the witness bounds only**, both at one
+common cutoff `δ` with `0 < δ < 1/d` (`δ d < 1`), as probabilities for the uniform random
+simple `d`-regular graph. Lemma 1.2 is proved. -/
 theorem singularityAsymptotic_of_stopping_witness (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ : ℝ, 0 < δ ∧ δ * d < 1 ∧ StoppingSetBound d δ ∧ WitnessBounds d δ) :
     SingularityAsymptotic d := by
@@ -375,15 +386,18 @@ theorem stoppingSetBound (d : ℕ) (hd : 3 ≤ d) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → StoppingSetBound d δ := by
   sorry
 
-/-- **Theorem 1.1, conditional on the witness bounds only** (for all small `δ`). -/
+/-- **Theorem 1.1, conditional on the witness bounds only**, required for all sufficiently
+small `δ > 0` (probabilities for the uniform random simple `d`-regular graph). -/
 theorem singularityAsymptotic_of_witness (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → WitnessBounds d δ) :
     SingularityAsymptotic d := by
   sorry
 
-/-- **Theorem 1.1, conditional on Proposition 1.4 only** (in the pairing model, for all
-small `δ`): Lemmas 1.2 and 3.1, the orthogonality identity (3), Markov's inequality and the
-transfer to the simple model are proved. -/
+/-- **Theorem 1.1, conditional on Proposition 1.4 only.** The hypothesis
+`FourierEstimates d δ` consists of expectations over a uniform pairing, with some weight
+`w_n(σ) ∈ [0, 1]`, and is required for all sufficiently small `δ > 0`. Lemmas 1.2 and 3.1,
+the orthogonality identity (3), Markov's inequality and the transfer from pairings to simple
+graphs are proved. -/
 theorem singularityAsymptotic_of_fourier (d : ℕ) (hd : 3 ≤ d)
     (h : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → FourierEstimates d δ) :
     SingularityAsymptotic d := by
@@ -391,8 +405,9 @@ theorem singularityAsymptotic_of_fourier (d : ℕ) (hd : 3 ≤ d)
 
 /-- **Lemma 2.1 (uniform coset gap).** For a symmetric nondegenerate bicharacter `W` on a
 finite abelian group of order `M` and a law `π` that is `δ`-far from every coset of every
-self-dual subgroup, `|∑ W(a,b) (π_a π_b)^{1-u} ζ_a ζ_b| ≤ (1 - (δ/1000)²)^{min(2u,1-2u)} M^u`
-for `0 ≤ u ≤ 1/2` and all phases `ζ`, uniformly in the group. -/
+self-dual subgroup, with `0 < δ ≤ 1`,
+`|∑ W(a,b) (π_a π_b)^{1-u} ζ_a ζ_b| ≤ (1 - (δ/1000)²)^{min(2u,1-2u)} M^u`
+for `0 ≤ u ≤ 1/2` and all phases `|ζ_a| = 1`, uniformly in the group. -/
 theorem coset_gap {Γ : Type*} [AddCommGroup Γ] [Fintype Γ] [DecidableEq Γ]
     {W : Γ → Γ → ℂ} (hW : IsBichar W) {π : Γ → ℝ}
     (hπ0 : ∀ a, 0 ≤ π a) (hπ1 : ∑ a, π a = 1)

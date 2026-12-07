@@ -57,7 +57,12 @@ sources:
     type: "paper"
     location: "Combin. Probab. Comput. 18 (2009), 205-225"
     relationship: "background"
-    note: "Used in the paper (not in the Lean proof) to transfer pairing-model estimates to simple graphs."
+    note: >-
+      Janson's simplicity formula (1). The Lean development proves it internally
+      (for general stub systems with bounded degrees), compares its counting form
+      for regular graphs as tendsto_card_regularGraphs, and uses it to transfer
+      pairing-model estimates to uniform simple graphs (in the twin count Lemma 1.2,
+      in Lemma 3.1 and in the reduction from Proposition 1.4).
   - title: "Large values of the Gowers-Host-Kra seminorms"
     authors:
       - "Tanja Eisner"
@@ -128,11 +133,14 @@ fidelity:
     floor(n^0.99); Lemma 4.1 is proved for mode zero, nonzero modes being
     handled by the occupancy bound (13). (4) FourierEstimates records only
     primality, p != r, p, r > d and B^2 n^(d-2) <= q^2 <= n^4 for the moduli,
-    and states (4) and (5) as o(n^-K) for every fixed K. (5) The hypotheses of
-    the conditional theorems are phrased in the uniform simple-graph model,
-    whereas the paper proves the analytic estimates in the pairing model and
-    transfers them using Janson's formula (1); the d = 3 proof formalizes this
-    transfer. (6) Near-constant words use the threshold floor(delta n). (7)
+    and states (4) and (5) as o(n^-K) for every fixed K. (5) StoppingSetBound
+    and WitnessBounds are probabilities for the uniform random simple d-regular
+    graph, whereas FourierEstimates consists of expectations over a uniform
+    pairing, with an arbitrary pairing-dependent weight w_n(sigma) in [0, 1]
+    (the paper's weight P(G | sigma) is one admissible choice; the d = 3 proof
+    uses w = 1). singularityAsymptotic_of_fourier requires FourierEstimates
+    d delta for all sufficiently small delta > 0. The transfer from pairings to
+    simple graphs via Janson's formula (1) is proved. (6) Near-constant words use the threshold floor(delta n). (7)
     The reduction is proved for all d >= 1, and Lemmas 1.2 and 3.1 for all
     d >= 3. (8) In the paper, Lemma 1.3 assumes a primitive vector; here it is
     stated for arbitrary integer vectors, and primitivity is used separately
@@ -171,7 +179,7 @@ alignment:
       lean: "SharpSingularity.singularityAsymptotic_of_inputs"
       module: "Challenge"
       status: "adapted (conditional)"
-      note: "Proved for all d >= 1 from the hypotheses TwinAsymptotic, StoppingSetBound and WitnessBounds."
+      note: "Proved for all d >= 1 from TwinAsymptotic d together with StoppingSetBound d delta and WitnessBounds d delta at one common cutoff delta with 0 < delta < 1/d; all hypotheses are probabilities for the uniform random simple d-regular graph."
     - source: "Twin pairs give the null vector e_u - e_v (end of proof of Lemma 1.2)"
       lean: "SharpSingularity.isSingular_of_hasTwins"
       module: "Challenge"
@@ -186,7 +194,7 @@ alignment:
       lean: "SharpSingularity.totient_le_liftedWitnessCount"
       module: "Challenge"
       status: "proved"
-      note: "Deterministic; includes the stopping-set argument and the distinctness of unit multiples."
+      note: "Deterministic. Hypotheses: G is a singular, twin-free simple d-regular graph (d >= 1) with no stopping set S with 3 <= |S| <= t, d t < n, p and r are primes greater than d, and the bad kernel event of (5) fails. A lifted witness x mod pr has reduction mod p far from constants and within the occupancy cap, reduction mod r far from constants, A x = 0 mod pr and x^T A x = 0 mod (pr)^2. Includes the stopping-set argument and the distinctness of unit multiples."
     - source: "The constant c_d for d = 3, 4"
       lean: "SharpSingularity.twinConst_three, SharpSingularity.twinConst_four"
       module: "Challenge"
@@ -196,7 +204,7 @@ alignment:
       lean: "SharpSingularity.tendsto_card_regularGraphs"
       module: "Challenge"
       status: "proved"
-      note: "Counting form #reg(n,d) (d!)^n / (nd-1)!! -> exp(-(d^2-1)/4), every d >= 1; the library proves the general stub-system version."
+      note: "Counting form #reg(n,d) (d!)^n / (nd-1)!! -> exp(-(d^2-1)/4), every d >= 1; the library proves the general stub-system version and uses it to transfer pairing-model estimates to simple graphs."
     - source: "Lemma 1.2 (The twin count)"
       lean: "SharpSingularity.twinAsymptotic"
       module: "Challenge"
@@ -206,7 +214,7 @@ alignment:
       lean: "SharpSingularity.singularityAsymptotic_of_stopping_witness"
       module: "Challenge"
       status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from StoppingSetBound and WitnessBounds."
+      note: "Proved for all d >= 3 from StoppingSetBound d delta and WitnessBounds d delta at one common cutoff delta with 0 < delta < 1/d (uniform simple-graph probabilities)."
     - source: "Lemma 3.1 (No small stopping sets)"
       lean: "SharpSingularity.stoppingSetBound"
       module: "Challenge"
@@ -216,18 +224,18 @@ alignment:
       lean: "SharpSingularity.singularityAsymptotic_of_witness"
       module: "Challenge"
       status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from WitnessBounds d delta for all small delta."
+      note: "Proved for all d >= 3 from WitnessBounds d delta (uniform simple-graph probabilities) for all sufficiently small delta > 0."
     - source: "Theorem 1.1 given Proposition 1.4 (proof in Section 1, with (3))"
       lean: "SharpSingularity.singularityAsymptotic_of_fourier"
       module: "Challenge"
       status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from FourierEstimates d delta (Proposition 1.4 in the pairing model) for all small delta."
+      note: "Proved for all d >= 3 from FourierEstimates d delta for all sufficiently small delta > 0. FourierEstimates consists of expectations over a uniform pairing with some pairing-dependent weight in [0, 1]; the paper's event weight P(G | sigma) is one choice."
 
     - source: "Lemma 2.1 (Uniform coset gap)"
       lean: "SharpSingularity.coset_gap"
       module: "Challenge"
       status: "proved"
-      note: "Uniform over finite abelian groups with a symmetric nondegenerate bicharacter; proved without the Eisner-Tao inverse theorem."
+      note: "For 0 < delta <= 1, 0 <= u <= 1/2 and phases |zeta_a| = 1, uniformly over finite abelian groups with a symmetric nondegenerate bicharacter; proved without the Eisner-Tao inverse theorem."
     - source: "Local kernel bound (9), d = 3"
       lean: "SharpSingularity.kernel_bound_three"
       module: "Challenge"

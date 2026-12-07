@@ -59,3 +59,6 @@ public import SharpSingularity.NearDual.CapFourier
 public import SharpSingularity.NearDual.LinAlg
 public import SharpSingularity.NearDual.LocalDecomp
 public import SharpSingularity.NearDual.Relabel
+public import SharpSingularity.NearDual.LocalTally
+public import SharpSingularity.NearDual.LocalRatio
+public import SharpSingularity.NearDual.Far5

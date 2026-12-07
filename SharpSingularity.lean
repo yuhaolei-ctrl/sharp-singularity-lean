@@ -69,3 +69,4 @@ public import SharpSingularity.NearDual.Orbit
 public import SharpSingularity.NearDual.Release
 public import SharpSingularity.NearDual.Case1
 public import SharpSingularity.NearDual.NearExp
+public import SharpSingularity.NearDual.Small

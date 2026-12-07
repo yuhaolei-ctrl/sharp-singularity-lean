@@ -1272,6 +1272,8 @@ theorem card_classes_le {p : ℕ} [Fact p.Prime] (H : Finset (Fin n)) :
 
 end Orbit
 
+variable {n : ℕ}
+
 open Finset Matrix Orbit in
 /-- **Lemma 4.1 (singleton-orbit estimate), degree three, mode `0`.** -/
 theorem orbit_estimate {p : ℕ} [Fact p.Prime] {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsDeg3 A)

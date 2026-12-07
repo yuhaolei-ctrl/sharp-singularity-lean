@@ -63,3 +63,4 @@ public import SharpSingularity.NearDual.LocalTally
 public import SharpSingularity.NearDual.LocalRatio
 public import SharpSingularity.NearDual.Far5
 public import SharpSingularity.NearDual.Case2
+public import SharpSingularity.NearDual.LocalTransfer

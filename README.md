@@ -1,4 +1,4 @@
-# Sharp singularity probabilities for random cubic and quartic graphs — Lean formalization
+# Sharp singularity probability for random cubic graphs — Lean formalization
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
@@ -27,16 +27,23 @@ constant words. The expected number of lifted witnesses is then shown to be abou
 
 ## What is formalized
 
-**The main theorem is still conditional.** The statement of Theorem 1.1 is
-formalized exactly, as `SharpSingularity.SingularityAsymptotic d`. It is proved
-**from Proposition 1.4 (the Fourier estimates (4)–(7)), stated in the pairing
-model, which appears as an explicit hypothesis**. The other two inputs, Lemma 1.2 (the twin
-count) and Lemma 3.1 (no small stopping sets), are now proved unconditionally.
-Their proofs go through a formalization of the configuration (pairing) model and
-of Janson's simplicity formula.
+**Theorem 1.1 in degree three is proved unconditionally.**
+
+```lean
+theorem singular_prob_cubic :
+    Tendsto (fun n : ℕ => (n : ℝ) * regProb n 3 IsSingular) (evenAtTop 3) (𝓝 (8 / 9))
+theorem singularityAsymptotic_three : SingularityAsymptotic 3
+```
+
+`regProb n 3 IsSingular` is the probability that the adjacency matrix of a uniformly random
+simple cubic graph on `Fin n` is singular. Both theorems are checked by `lake comparator`
+against `Challenge.lean` with only the axioms `propext`, `Quot.sound`, `Classical.choice`.
+The degree-four case `SingularityAsymptotic 4` is **not** proved: it is derived only
+conditionally, from the pairing-model Fourier estimates (`FourierEstimates 4 δ`).
 
 | Lean declaration (in `Challenge.lean`) | Paper | Status |
 |---|---|---|
+| `singular_prob_cubic`, `singularityAsymptotic_three` | Theorem 1.1, `d = 3` | **proved, unconditional** |
 | `singularityAsymptotic_of_inputs` | Theorem 1.1 given Lemma 1.2, Lemma 3.1, (5), Prop. 1.4 | proved, conditional on the three hypotheses below, for every `d ≥ 1` |
 | `isSingular_of_hasTwins` | twin pair ⇒ null vector `e_u − e_v` | proved |
 | `lifting_congruences` | Lemma 1.3 (lifting) | proved |
@@ -48,6 +55,13 @@ of Janson's simplicity formula.
 | `stoppingSetBound` | Lemma 3.1: `n^(d-2) · P(∃ stopping set, 3 ≤ \|S\| ≤ δn) → 0` for all small `δ` | proved, every `d ≥ 3` |
 | `singularityAsymptotic_of_witness` | Theorem 1.1 given (5), Prop. 1.4 (for all small `δ`) | proved, conditional on `WitnessBounds` only, for every `d ≥ 3` |
 | `singularityAsymptotic_of_fourier` | Theorem 1.1 given Prop. 1.4, estimates (4)–(7), in the pairing model | proved, conditional on `FourierEstimates` only, for every `d ≥ 3` |
+| `coset_gap` | Lemma 2.1 (uniform coset gap) | proved, without Eisner–Tao |
+| `kernel_bound_three` | local kernel bound (9), `d = 3` | proved |
+
+In degree three, Proposition 1.4 is proved in the library in the paper's order of constants
+(`δ` is chosen after `B`): `fourierEstimatesB_three : ∀ δ₀ > 0, FourierEstimatesB 3 δ₀`
+(`SharpSingularity/Main3.lean`), and `singularityAsymptotic_of_fourierB`
+(`SharpSingularity/ReductionB.lean`) turns this into Theorem 1.1.
 
 The hypotheses of the conditional theorems are stated in the uniform simple-graph model:
 
@@ -59,8 +73,8 @@ The hypotheses of the conditional theorems are stated in the uniform simple-grap
   * the bad kernel event is `o(n^(2-d))`;
   * `n^(d-2) · P(L_{p_n r_n}(A) ≥ φ(p_n r_n)) ≤ K/B²` eventually.
 
-* `FourierEstimates d δ` (Proposition 1.4, **partly formalized**: estimate (7) in degree
-  three is proved, see below), in the pairing
+* `FourierEstimates d δ` (Proposition 1.4; **proved in degree three** in its `δ`-after-`B` form
+  `FourierEstimatesB 3`, open in degree four), in the pairing
   model with a weight `w = P(G | σ) ∈ [0, 1]`: for every `B ≥ 1` there are primes
   `p ≠ r > d`, `q = pr` with `B² n^(d-2) ≤ q² ≤ n⁴`, and caps such that
   (4) `E[1 − w] = o(n^{-K})`, (5) `E #{far cap-exceeding x ∈ ker_p A} = o(n^{-K})`,
@@ -70,19 +84,21 @@ The hypotheses `TwinAsymptotic d` and `StoppingSetBound d δ` of
 `singularityAsymptotic_of_inputs` are discharged by `twinAsymptotic` and
 `stoppingSetBound`, and `WitnessBounds` is derived from `FourierEstimates` by the
 orthogonality identity (3), Markov's inequality, `φ(q) ≥ q/4` and the transfer to the
-simple model. Proving `FourierEstimates` still needs:
-
-* in degree three: estimates (5) and (6), i.e. the near-dual analysis of Section 4 (the
-  weighted kernel bound (10) of Lemma 3.1, Lemma 4.1 and the occupancy Fourier bound (13));
-  estimate (7) is proved (`fourier7_three`), and (4) is trivial with `w ≡ 1`;
-* in degree four: the local kernel bound (9), Section 6 and the appendix.
+simple model. In degree three all of Proposition 1.4 is proved (with `δ` depending on `B`,
+via the `…B` variants of these statements). Degree four still needs the local kernel bound (9)
+for `d = 4`, Section 6 and the appendix.
 
 The uniform coset gap (Lemma 2.1) is proved (`coset_gap`) by an elementary argument, without
 the Eisner–Tao inverse theorem.
 
 ### Divergences from the paper
 
-* The main theorem is conditional on Proposition 1.4 (`FourierEstimates`), as described above.
+* Only the degree-three case of Theorem 1.1 is proved unconditionally; degree four remains
+  conditional on Proposition 1.4 (`FourierEstimates 4 δ`).
+* In degree three the paper fixes `δ` after `B`; the unconditional proof uses the variants
+  `WitnessBoundsB`/`FourierEstimatesB`, in which `δ` may depend on `B`. The proof uses `w ≡ 1`
+  (no graph mask), the Bertrand moduli `p ∈ (n^0.49, 2n^0.49+2]`, `r ≈ B√n/p` and the cap
+  `⌊n^0.99⌋`; Lemma 4.1 is proved in its mode-zero form, nonzero modes being handled by (13).
 * Lemmas 1.2 and 3.1 are proved for every `d ≥ 3`, not only `d ∈ {3, 4}`.
 * The remaining analytic hypotheses are phrased in the simple-graph model. The paper proves
   them in the pairing model, with auxiliary tags in degree four, and transfers
@@ -174,8 +190,23 @@ the Eisner–Tao inverse theorem.
   * `TypeCount.lean`, `Asymp.lean`: summation over types and the support asymptotics;
   * `Params.lean`: the Bertrand moduli `p ≈ n^{0.49}`, `r ≈ B√n/p`;
   * `Occupancy.lean`: counting forms of the occupancy bounds.
+* `SharpSingularity/NearDual/` proves estimates (5) and (6) in degree three (Sections 3–4):
+  * `LinAlg.lean`: kernels at different moduli, `|ker_p B_Z| |ker_r B_Z| ≤ 3^{|Z|} (pr)^v`,
+    `ℓ^v ≤ |ker_ℓ B_Z|`, `3v ≤ 2|Z|` (ranks, a nonsingular minor and Hadamard's bound);
+  * `LocalDefs.lean`, `LocalDecomp.lean`, `Relabel.lean`, `LocalTally.lean`, `LocalRatio.lean`,
+    `LocalTransfer.lean`: the local transfer estimate (10), by comparing local stub
+    configurations of the `n`-vertex and `16s`-vertex pairing models;
+  * `Orbit.lean`: Lemma 4.1 (singleton-orbit estimate);
+  * `CapFourier.lean`: the occupancy Fourier bound (13);
+  * `CRT.lean`, `NearReduce.lean`, `Release.lean`: CRT splitting, the release of the primal
+    far tests and the exact reduction of near-dual sums;
+  * `Case1.lean`, `Case2.lean`, `Case2Sum.lean`, `NearExp.lean`, `Small.lean`: the short and
+    long deviations and the superpolynomial bounds;
+  * `Far5.lean`: the far part of (5).
 * `SharpSingularity/Reduction.lean` derives Theorem 1.1 from the witness bounds, and from
-  Proposition 1.4.
+  Proposition 1.4; `ReductionB.lean` does the same with `δ` chosen after `B`.
+* `SharpSingularity/Main3.lean` assembles `FourierEstimatesB 3` and proves
+  `singularityAsymptotic_three` and `singular_prob_cubic`.
 
 ## Repository map
 
@@ -197,7 +228,8 @@ ruby scripts/validate-formalization.rb
 ```
 
 Local result (Lean v4.35.0, Mathlib v4.35.0): `lake comparator` reports
-"Your solution is okay!". The Lean kernel, NanoDa and con-ron all accept the
+"Your solution is okay!" for all compared declarations, including
+`singular_prob_cubic` and `singularityAsymptotic_three`. The Lean kernel, NanoDa and con-ron all accept the
 solution, which uses only `propext`, `Quot.sound` and `Classical.choice`. The
 development contains no `sorry`. The only `sorry`s are the deliberate
 placeholders in `Challenge.lean`.

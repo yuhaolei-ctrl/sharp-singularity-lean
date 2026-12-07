@@ -2,6 +2,8 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "SharpSingularity.singular_prob_cubic",
+    "SharpSingularity.singularityAsymptotic_three",
     "SharpSingularity.singularityAsymptotic_of_inputs",
     "SharpSingularity.isSingular_of_hasTwins",
     "SharpSingularity.lifting_congruences",

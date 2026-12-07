@@ -15,7 +15,7 @@ public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Sharp singularity probabilities for random cubic and quartic graphs: the reduction
+# Sharp singularity probabilities for random cubic graphs
 
 This is the statement surface (Challenge) of a Lean formalization accompanying the
 paper *Sharp singularity probabilities for random cubic and quartic graphs* by
@@ -28,38 +28,34 @@ for `d ∈ {3, 4}`
 i.e. `n^(d-2) · P(det A_{n,d} = 0) → c_d` with `c_3 = 8/9`, `c_4 = 243/64`; this is
 the proposition `SharpSingularity.SingularityAsymptotic d` below.
 
-**What is and is not proved here.** The paper's proof combines an elementary
-reduction (its Section 1) with deep analytic estimates (the twin count via Janson's
-simplicity formula, local kernel bounds for random pairings, and Fourier estimates
-using the Eisner–Tao inverse theorem). This formalization proves the reduction
-completely, with no `sorry` and only the standard axioms, and records the analytic
-estimates as explicit hypotheses:
+**Main result: Theorem 1.1 in degree three, unconditionally.** The headline theorems are
+`singularityAsymptotic_three : SingularityAsymptotic 3` and its explicit form
+`singular_prob_cubic`: for a uniformly random simple cubic graph on `n` labelled vertices
+(`n` even), `n · P(det A_{n,3} = 0) → 8/9`. They are proved with no `sorry` and only the
+standard axioms `propext`, `Classical.choice`, `Quot.sound`. The degree-four case of
+Theorem 1.1 is **not** proved here (see below).
 
-* `TwinAsymptotic d` — Lemma 1.2: `n^(d-2) · P(∃ twin pair) → c_d`;
-* `StoppingSetBound d δ` — Lemma 3.1: `n^(d-2) · P(∃ stopping set, 3 ≤ |S| ≤ δn) → 0`;
-* `WitnessBounds d δ` — estimate (5), and Proposition 1.4 combined with Markov's
-  inequality and Janson's simplicity formula (1), transferred to the uniform simple
-  model: the bad kernel event is `o(n^(2-d))` and
-  `P(L_q(A) ≥ φ(q)) ≤ K B^(-2) n^(2-d)` for moduli `q = p r` chosen depending on `B`.
+The proof follows the paper. Its ingredients, all formalized in the library and several
+compared below, are:
 
-The headline theorem `singularityAsymptotic_of_inputs` states that these inputs
-imply Theorem 1.1 (for every `d ≥ 1`). **Lemma 1.2 is now proved** (`twinAsymptotic`,
-for every `d ≥ 3`), via a formalization of the configuration (pairing) model and of
-Janson's simplicity formula (1), whose graph-counting form is
-`tendsto_card_regularGraphs`. **Lemma 3.1 is now proved** (`stoppingSetBound`, for
-every `d ≥ 3` and all small `δ`) by a first-moment union bound over dense vertex sets in
-the pairing model. Hence `singularityAsymptotic_of_witness` derives Theorem 1.1 from the
-witness bounds alone. Moreover the witness bounds are derived, via the orthogonality
-identity (3), Markov's inequality and the transfer to the simple model, from
-`FourierEstimates d δ`, the pairing-model statement of Proposition 1.4 (estimates (4)–(7));
-`singularityAsymptotic_of_fourier` derives Theorem 1.1 from it. Proposition 1.4 itself is **not yet**
-fully formalized. Two of its ingredients are compared below: Lemma 2.1, the uniform coset
-gap (`coset_gap`, proved without the Eisner–Tao inverse theorem), and the local kernel bound
-(9) in degree three (`kernel_bound_three`). The supporting deterministic theorems are
-`isSingular_of_hasTwins` (twins give the lower bound mechanism),
-`lifting_congruences` (Lemma 1.3), and `totient_le_liftedWitnessCount`, the
-deterministic heart of the proof of Theorem 1.1: a singular twin-free graph with no
-small stopping set and no bad kernel vector has `L_q(A) ≥ φ(q)`.
+* the reduction of Section 1: `singularityAsymptotic_of_inputs` derives Theorem 1.1, for
+  every `d ≥ 1`, from three inputs `TwinAsymptotic d`, `StoppingSetBound d δ` and
+  `WitnessBounds d δ`; the deterministic heart is `totient_le_liftedWitnessCount` (a
+  singular twin-free graph with no small stopping set and no bad kernel vector has
+  `L_q(A) ≥ φ(q)` lifted witnesses), with `isSingular_of_hasTwins` and
+  `lifting_congruences` (Lemma 1.3);
+* Lemma 1.2 (`twinAsymptotic`, every `d ≥ 3`) via the configuration (pairing) model and
+  Janson's simplicity formula (1), whose counting form is `tendsto_card_regularGraphs`;
+* Lemma 3.1, stopping sets (`stoppingSetBound`, every `d ≥ 3`);
+* the orthogonality identity (3) and the reduction of the witness bounds to the
+  pairing-model Fourier estimates of Proposition 1.4 (`singularityAsymptotic_of_fourier`);
+* Lemma 2.1, the uniform coset gap (`coset_gap`, proved without the Eisner–Tao inverse
+  theorem), and the local kernel bound (9) in degree three (`kernel_bound_three`);
+* in the library only (not compared): the local transfer estimate (10), the singleton-orbit
+  estimate (Lemma 4.1), the occupancy Fourier bound (13), the near-dual analysis of
+  Section 4, the large-alphabet type bound of Section 5, and estimates (5)–(7) in degree
+  three, which give Proposition 1.4 for `d = 3` with the paper's order of constants
+  (`δ` chosen after `B`).
 
 Conventions: graphs are `SimpleGraph (Fin n)`; probabilities are counting ratios
 over the finite set of labelled simple `d`-regular graphs; `n^(d-2)` uses natural
@@ -412,6 +408,17 @@ theorem kernel_bound_three {ℓ : ℕ} [NeZero ℓ] {N : ℕ} (hN0 : 0 < N) (hN 
     (hℓ : ℓ ^ 2 ≤ 4 * N) :
     pairExp N 3 (fun σ => (kerCount (pairMat σ) ℓ : ℝ)) ≤
       (2 ^ 5 * Real.exp 1 ^ 2 * Real.sqrt 3) ^ N := by
+  sorry
+
+/-- **Theorem 1.1 in degree three, unconditionally.** For a uniformly random simple cubic
+graph on `n` labelled vertices (`n` even), `n · P(det A_{n,3} = 0) → c_3 = 8/9`. -/
+theorem singularityAsymptotic_three : SingularityAsymptotic 3 := by
+  sorry
+
+/-- **Theorem 1.1 in degree three, explicit form.** `n · P(det A_{n,3} = 0) → 8/9` along
+even `n`, for the uniform random simple cubic graph on `Fin n`. -/
+theorem singular_prob_cubic :
+    Tendsto (fun n : ℕ => (n : ℝ) * regProb n 3 IsSingular) (evenAtTop 3) (𝓝 (8 / 9)) := by
   sorry
 
 /-- `c_3 = 8/9`. -/

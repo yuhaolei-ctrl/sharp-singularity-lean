@@ -65,3 +65,4 @@ public import SharpSingularity.NearDual.Far5
 public import SharpSingularity.NearDual.Case2
 public import SharpSingularity.NearDual.LocalTransfer
 public import SharpSingularity.NearDual.NearReduce
+public import SharpSingularity.NearDual.Orbit

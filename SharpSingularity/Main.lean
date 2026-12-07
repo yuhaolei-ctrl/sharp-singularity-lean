@@ -152,7 +152,4 @@ theorem singularityAsymptotic_of_inputs (d : ℕ) (hd : 1 ≤ d) (htwin : TwinAs
 theorem twinConst_three : twinConst 3 = 8 / 9 := by
   unfold twinConst; norm_num [Nat.factorial]
 
-theorem twinConst_four : twinConst 4 = 243 / 64 := by
-  unfold twinConst; norm_num [Nat.factorial]
-
 end SharpSingularity

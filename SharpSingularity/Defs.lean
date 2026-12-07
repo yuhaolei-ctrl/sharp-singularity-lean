@@ -40,7 +40,7 @@ noncomputable def IsSingular {n : ℕ} (G : SimpleGraph (Fin n)) : Prop := by
   classical
   exact (G.adjMatrix ℤ).det = 0
 
-/-- The constant `c_d = (d!/2) ((d-1)/d)^d` of the paper (`c_3 = 8/9`, `c_4 = 243/64`). -/
+/-- The constant `c_d = (d!/2) ((d-1)/d)^d` of the paper (`c_3 = 8/9`). -/
 noncomputable def twinConst (d : ℕ) : ℝ :=
   (d.factorial : ℝ) / 2 * (((d : ℝ) - 1) / d) ^ d
 

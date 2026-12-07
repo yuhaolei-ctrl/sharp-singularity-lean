@@ -2,23 +2,22 @@
 version: "v0.4"
 
 project:
-  name: "Sharp singularity probability for random cubic graphs (Theorem 1.1, d = 3)"
+  name: "The singularity probability of a random cubic graph (Theorem 1.1)"
   description: >-
-    For a uniformly random simple d-regular graph on n labelled vertices with
-    adjacency matrix A_{n,d}, the accompanying paper proves, for d = 3 and d = 4,
-    that P(det A_{n,d} = 0) = (d!/2 ((d-1)/d)^d + o(1)) n^(2-d): the dominant
-    obstruction to invertibility is a pair of vertices with identical
-    neighbourhoods. This Lean 4 / Mathlib formalization proves the degree-three
-    case unconditionally: n P(det A_{n,3} = 0) -> 8/9 along even n
-    (singular_prob_cubic, singularityAsymptotic_three). The proof formalizes the
-    whole argument of the paper in degree three: the reduction of Section 1 and
-    Lemma 1.3, the configuration model and Janson's simplicity formula, the twin
-    count (Lemma 1.2), stopping sets and the local transfer estimate (Lemma 3.1),
-    the uniform coset gap (Lemma 2.1, without the Eisner-Tao inverse theorem),
-    the local kernel bound (9), the near-dual analysis of Section 4 (Lemma 4.1 and
-    the occupancy Fourier bound (13)) and the large-alphabet bound of Section 5,
-    giving Proposition 1.4 for d = 3. The degree-four case is derived only
-    conditionally, from Proposition 1.4 in degree four, which is not formalized.
+    Let A_n be the adjacency matrix of a uniformly random simple cubic graph on n
+    labelled vertices (n even), and X the number of pairs of twins (distinct
+    vertices with the same three neighbours). The accompanying paper proves
+    P(det A_n = 0, X = 0) = o(1/n) and P(det A_n = 0) = (8/9 + o(1))/n: the whole
+    leading term comes from twins, which give two equal columns. This Lean 4 /
+    Mathlib formalization proves both statements of the theorem with no
+    hypotheses (singular_twinFree_prob_cubic, singular_prob_cubic). The proof
+    formalizes Janson's simplicity formula and the configuration model, the twin
+    count (Proposition 3.1), the reduction modulo q = pr with the quadratic
+    congruence (Lemma 4.1 and Section 4), stopping sets (4.5), the kernel bound in
+    the configuration model (Lemma 5.1) and the comparison of small neighbourhoods
+    (Lemma 5.2), heavy words and almost constant dual words (Section 6), and the
+    cancellation over types (Section 7, with Lemma 7.1 proved without the
+    Eisner-Tao theorem).
   authors:
     - "Yuhao Lei"
   license: "Apache-2.0"
@@ -30,18 +29,23 @@ classification:
   msc2020: ["05C80", "15B52", "60B20", "05C50"]
 
 sources:
-  - title: "Sharp singularity probabilities for random cubic and quartic graphs"
+  - title: "The singularity probability of a random cubic graph"
     authors:
       - "Yuhao Lei"
     type: "paper"
-    location: "Unpublished manuscript dated 2026-12-05 (revised version); no public identifier yet"
+    location: "Unpublished manuscript, 2026; no public identifier yet"
     relationship: "adapts"
     note: >-
-      The formalization states Theorem 1.1 of this paper exactly
-      (SharpSingularity.SingularityAsymptotic d) and proves it unconditionally for
-      d = 3, following the paper's proof (Sections 1-5). For d = 4 it is derived
-      only from Proposition 1.4 in degree four (Section 6 and the appendix are not
-      formalized). The reduction of Section 1 is proved for every d >= 1.
+      Both statements of Theorem 1.1 are formalized exactly
+      (singular_twinFree_prob_cubic and singular_prob_cubic), with probabilities
+      for the uniform random simple cubic graph, which is the paper's
+      configuration model conditioned on simplicity. The Lean proof follows the
+      paper's strategy but was developed from an earlier, longer manuscript
+      version of the argument, so several intermediate steps are organised
+      differently and are stated in adapted forms (see fidelity.divergences);
+      docstrings inside the SharpSingularity library cite that version's
+      numbering, and the README maps the present paper's sections to library
+      modules.
     license: "unknown"
     author_endorsement: "participated"
   - title: "Invertibility of adjacency matrices for random d-regular graphs"
@@ -50,7 +54,7 @@ sources:
     type: "paper"
     location: "Duke Math. J. 170 (2021), 3977-4032"
     relationship: "background"
-    note: "Remark 1.4 there notes the equal-neighbourhood obstruction to invertibility."
+    note: "Previous upper bound O(n^(-1/9)) for cubic graphs; Remark 1.4 there notes the equal-neighbourhood obstruction to invertibility."
   - title: "The probability that a random multigraph is simple"
     authors:
       - "Svante Janson"
@@ -58,11 +62,11 @@ sources:
     location: "Combin. Probab. Comput. 18 (2009), 205-225"
     relationship: "background"
     note: >-
-      Janson's simplicity formula (1). The Lean development proves it internally
-      (for general stub systems with bounded degrees), compares its counting form
-      for regular graphs as tendsto_card_regularGraphs, and uses it to transfer
-      pairing-model estimates to uniform simple graphs (in the twin count Lemma 1.2,
-      in Lemma 3.1 and in the reduction from Proposition 1.4).
+      Janson's simplicity formula, used in (2.1) and in Proposition 3.1. The Lean
+      development proves it internally (for general stub systems with bounded
+      degrees), compares its counting form for regular graphs as
+      tendsto_card_regularGraphs, and uses it to transfer configuration-model
+      estimates to uniform simple graphs.
   - title: "Large values of the Gowers-Host-Kra seminorms"
     authors:
       - "Tanja Eisner"
@@ -70,31 +74,25 @@ sources:
     type: "paper"
     location: "J. Anal. Math. 117 (2012), 133-186"
     relationship: "background"
-    note: "Inverse theorem used in the paper's proof of Lemma 2.1; the Lean proof of Lemma 2.1 (coset_gap) replaces it by an elementary argument."
+    note: "Inverse theorem used in the paper's proof of Lemma 7.1; the Lean proof (coset_gap) replaces it by an elementary argument with an explicit constant."
 
 related_formalizations: []
 
 status:
   scope: >-
-    Proved unconditionally: Theorem 1.1 for d = 3, in the forms
-    singularityAsymptotic_three (SingularityAsymptotic 3) and
-    singular_prob_cubic (n P(det A_{n,3} = 0) -> 8/9 along even n). Also
-    proved and compared: the reduction singularityAsymptotic_of_inputs (every
-    d >= 1) and its variants singularityAsymptotic_of_stopping_witness,
-    singularityAsymptotic_of_witness and singularityAsymptotic_of_fourier;
-    isSingular_of_hasTwins; Lemma 1.3 (lifting_congruences); the deterministic
-    bound totient_le_liftedWitnessCount; c_3 = 8/9 and c_4 = 243/64; Janson's
-    simplicity formula in counting form (tendsto_card_regularGraphs); Lemma 1.2
-    (twinAsymptotic, every d >= 3); Lemma 3.1 (stoppingSetBound, every d >= 3);
-    Lemma 2.1 (coset_gap); and the local kernel bound (9) in degree three
-    (kernel_bound_three). Proved in the library and used for d = 3: the local
-    transfer estimate (10), Lemma 4.1, the occupancy Fourier bound (13), the
-    near-dual analysis of Section 4, the large-alphabet type bound of Section 5,
-    and estimates (4)-(7) in degree three (fourierEstimatesB_three), with the
-    reduction singularityAsymptotic_of_fourierB in which delta is chosen after
-    B. Not formalized: the degree-four estimates (the local kernel bound (9)
-    for d = 4, Section 6 and the appendix); consequently SingularityAsymptotic 4
-    is established only conditionally on FourierEstimates 4.
+    Proved with no hypotheses: Theorem 1.1, both statements -
+    singular_twinFree_prob_cubic (n P(det A_n = 0 and no twins) -> 0) and
+    singular_prob_cubic (n P(det A_n = 0) -> 8/9), along even n. Also proved and
+    compared: Proposition 3.1 (twin_prob_cubic); twins give equal columns
+    (isSingular_of_hasTwins); the congruences (1.1) of Lemma 4.1
+    (lifting_congruences); the deterministic step L(A) >= phi(q) of Section 4
+    (totient_le_liftedWitnessCount); Janson's formula in counting form
+    (tendsto_card_regularGraphs); estimate (4.5) in the weaker form o(1/n)
+    (stoppingSet_prob_cubic); Lemma 5.1 (kernel_bound_three); and an explicit form
+    of Lemma 7.1 (coset_gap). Proved in the library and used in the proof but not
+    compared individually: Lemma 2.1, Lemma 5.2 and Corollary 5.3, Lemma 6.1,
+    Proposition 6.2, Proposition 7.2 and Proposition 4.2, in the adapted forms
+    described in the README.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -113,39 +111,32 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The Lean statements, definitions and proofs were drafted by an AI agent
-    (Claude Code) working from the paper's PDF, at the request of the
-    responsible maintainer. The agent first formalized the reduction with the
-    analytic estimates as hypotheses, then formalized those estimates in degree
-    three (Lemmas 1.2, 2.1, 3.1, 4.1 and Sections 4-5 of the paper), using
-    parallel sub-agents for independent lemmas. Compilation and lake comparator
-    (Lean kernel, NanoDa and con-ron) were run locally.
+    (Claude Code) at the request of the responsible maintainer, working from an
+    earlier manuscript version of the argument and then aligned with the present
+    paper. The agent first formalized the reduction to the analytic estimates,
+    then the estimates themselves, using parallel sub-agents for independent
+    lemmas. Compilation and lake comparator (Lean kernel, NanoDa and con-ron) were
+    run locally.
 
 fidelity:
   divergences: >-
-    (1) Only d = 3 of Theorem 1.1 is proved unconditionally; d = 4 is
-    conditional on Proposition 1.4 in degree four (FourierEstimates 4). (2) The
-    paper fixes delta after the constant B; the unconditional d = 3 proof uses
-    the variants WitnessBoundsB and FourierEstimatesB, in which delta may depend
-    on B (the original WitnessBounds and FourierEstimates, with delta fixed
-    first, are kept for the conditional theorems). (3) The d = 3 proof takes the
-    graph weight w = 1 (no tag mask), the Bertrand primes
-    p in (n^0.49, 2 n^0.49 + 2] and r near B sqrt(n)/p, and the cap
-    floor(n^0.99); Lemma 4.1 is proved for mode zero, nonzero modes being
-    handled by the occupancy bound (13). (4) FourierEstimates records only
-    primality, p != r, p, r > d and B^2 n^(d-2) <= q^2 <= n^4 for the moduli,
-    and states (4) and (5) as o(n^-K) for every fixed K. (5) StoppingSetBound
-    and WitnessBounds are probabilities for the uniform random simple d-regular
-    graph, whereas FourierEstimates consists of expectations over a uniform
-    pairing, with an arbitrary pairing-dependent weight w_n(sigma) in [0, 1]
-    (the paper's weight P(G | sigma) is one admissible choice; the d = 3 proof
-    uses w = 1). singularityAsymptotic_of_fourier requires FourierEstimates
-    d delta for all sufficiently small delta > 0. The transfer from pairings to
-    simple graphs via Janson's formula (1) is proved. (6) Near-constant words use the threshold floor(delta n). (7)
-    The reduction is proved for all d >= 1, and Lemmas 1.2 and 3.1 for all
-    d >= 3. (8) In the paper, Lemma 1.3 assumes a primitive vector; here it is
-    stated for arbitrary integer vectors, and primitivity is used separately
-    for distinctness. (9) Lemma 2.1 is proved by an elementary argument instead
-    of the Eisner-Tao inverse theorem.
+    (1) Parameters inside the proof: p in (n^0.49, 2 n^0.49 + 2], r a prime near
+    B sqrt(n)/p, and "heavy" means some residue occurs more than floor(n^0.99)
+    times; as in the paper, delta is chosen after B. (2) Estimate (4.5) is
+    compared in the weaker form n P(stopping set with 3 <= |S| <= delta n) -> 0,
+    which is all the proof uses, instead of O(n^(-3/2)). (3) Lemma 7.1 is proved
+    by an elementary argument instead of the Eisner-Tao theorem, with the
+    explicit bound (1 - (delta/1000)^2)^min(2u, 1-2u) for all 0 <= u <= 1/2.
+    (4) Lemma 5.1 is proved by a different (type-sum) argument, for every
+    modulus l >= 1 with l^2 <= 4N rather than primes in [sqrt N, 2 sqrt N]. (5)
+    Lemma 4.1 is split: lifting_congruences gives the congruences for any integer
+    vector congruent to h w modulo q, and primitivity is used separately inside
+    totient_le_liftedWitnessCount for distinctness. (6)
+    totient_le_liftedWitnessCount and tendsto_card_regularGraphs are stated for
+    general degree d; the library also proves the twin count and the stopping-set
+    bound for every d >= 3, of which only the cubic cases are compared. (7)
+    Intermediate steps follow an earlier manuscript version of the argument
+    (see sources[0].note).
 
 review:
   status: "unchecked"
@@ -160,86 +151,55 @@ review:
 alignment:
   namespace: "SharpSingularity"
   statements:
-    - source: "Theorem 1.1, d = 3"
-      lean: "SharpSingularity.singularityAsymptotic_three"
+    - source: "Theorem 1.1, first statement: P(det A_n = 0, X = 0) = o(1/n)"
+      lean: "SharpSingularity.singular_twinFree_prob_cubic"
       module: "Challenge"
       status: "proved"
-      note: "SingularityAsymptotic 3, with no hypotheses."
-    - source: "Theorem 1.1, d = 3 (explicit constant 8/9)"
+      note: "n P(det A_n = 0 and G_n has no pair of twins) -> 0 along even n, for the uniform random simple cubic graph on Fin n; X = 0 is the absence of twins."
+    - source: "Theorem 1.1, second statement: P(det A_n = 0) = (8/9 + o(1))/n"
       lean: "SharpSingularity.singular_prob_cubic"
       module: "Challenge"
       status: "proved"
-      note: "n P(det A_{n,3} = 0) -> 8/9 along even n, for the uniform random simple cubic graph on Fin n."
-    - source: "Theorem 1.1 (statement)"
-      lean: "SharpSingularity.SingularityAsymptotic"
+      note: "n P(det A_n = 0) -> 8/9 along even n, for the uniform random simple cubic graph on Fin n."
+    - source: "Proposition 3.1 (twins)"
+      lean: "SharpSingularity.twin_prob_cubic"
       module: "Challenge"
-      status: "stated (definition of the proposition)"
-      note: "n^(d-2) P(det A_{n,d} = 0) -> d!/2 ((d-1)/d)^d along n d even; equivalent to the paper's form."
-    - source: "Theorem 1.1 given Lemma 1.2, Lemma 3.1 and Proposition 1.4 (proof in Section 1)"
-      lean: "SharpSingularity.singularityAsymptotic_of_inputs"
-      module: "Challenge"
-      status: "adapted (conditional)"
-      note: "Proved for all d >= 1 from TwinAsymptotic d together with StoppingSetBound d delta and WitnessBounds d delta at one common cutoff delta with 0 < delta < 1/d; all hypotheses are probabilities for the uniform random simple d-regular graph."
-    - source: "Twin pairs give the null vector e_u - e_v (end of proof of Lemma 1.2)"
+      status: "proved"
+      note: "n P(X >= 1) -> 8/9 for the uniform random simple cubic graph, which equals the paper's P(X >= 1 | J)."
+    - source: "Twins give equal columns (Section 3)"
       lean: "SharpSingularity.isSingular_of_hasTwins"
       module: "Challenge"
       status: "proved"
-      note: "Rows u and v of A coincide."
-    - source: "Lemma 1.3 (Lifting)"
+      note: "Rows u and v of A coincide, so 1_u - 1_v is a null vector."
+    - source: "The congruences (1.1) in Lemma 4.1"
       lean: "SharpSingularity.lifting_congruences"
       module: "Challenge"
-      status: "proved"
-      note: "Stated for any integer symmetric matrix and any x congruent to h w modulo q."
-    - source: "Proof of Theorem 1.1 given Proposition 1.4: L_q(A) >= phi(q)"
+      status: "adapted"
+      note: "For any integer symmetric matrix A with A w = 0 and any integer x congruent to h w modulo q: A x = 0 mod q and x^T A x = 0 mod q^2. The distinctness part of Lemma 4.1 is used inside totient_le_liftedWitnessCount."
+    - source: "Proof of Theorem 1.1 (Section 4): L(A) >= phi(q)"
       lean: "SharpSingularity.totient_le_liftedWitnessCount"
       module: "Challenge"
-      status: "proved"
-      note: "Deterministic. Hypotheses: G is a singular, twin-free simple d-regular graph (d >= 1) with no stopping set S with 3 <= |S| <= t, d t < n, p and r are primes greater than d, and the bad kernel event of (5) fails. A lifted witness x mod pr has reduction mod p far from constants and within the occupancy cap, reduction mod r far from constants, A x = 0 mod pr and x^T A x = 0 mod (pr)^2. Includes the stopping-set argument and the distinctness of unit multiples."
-    - source: "The constant c_d for d = 3, 4"
-      lean: "SharpSingularity.twinConst_three, SharpSingularity.twinConst_four"
-      module: "Challenge"
-      status: "proved"
-      note: "c_3 = 8/9 and c_4 = 243/64."
-    - source: "Janson's simplicity formula (1)"
+      status: "adapted"
+      note: "Deterministic, for simple d-regular graphs with d >= 1. Hypotheses: G is singular and twin-free with no stopping set S with 3 <= |S| <= t, d t < n, p and r are primes greater than d, and no null vector mod p is both far from constants and heavy. A lifted witness x mod pr has reduction mod p far from constants and not heavy (no residue more than cap times), reduction mod r far from constants, A x = 0 mod pr and x^T A x = 0 mod (pr)^2."
+    - source: "Janson's formula behind (2.1)"
       lean: "SharpSingularity.tendsto_card_regularGraphs"
       module: "Challenge"
       status: "proved"
-      note: "Counting form #reg(n,d) (d!)^n / (nd-1)!! -> exp(-(d^2-1)/4), every d >= 1; the library proves the general stub-system version and uses it to transfer pairing-model estimates to simple graphs."
-    - source: "Lemma 1.2 (The twin count)"
-      lean: "SharpSingularity.twinAsymptotic"
+      note: "Counting form #reg(n,d) (d!)^n / (nd-1)!! -> exp(-(d^2-1)/4), every d >= 1 (e^-2 for d = 3); the library proves the general stub-system version and uses it to transfer configuration-model estimates to simple graphs."
+    - source: "Estimate (4.5) (stopping sets)"
+      lean: "SharpSingularity.stoppingSet_prob_cubic"
       module: "Challenge"
-      status: "proved"
-      note: "Stated in the uniform simple-graph model (unconditional probability of a twin pair, equivalent to the paper's conditioning on J); proved for every d >= 3."
-    - source: "Theorem 1.1 given Lemma 3.1 and Proposition 1.4"
-      lean: "SharpSingularity.singularityAsymptotic_of_stopping_witness"
-      module: "Challenge"
-      status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from StoppingSetBound d delta and WitnessBounds d delta at one common cutoff delta with 0 < delta < 1/d (uniform simple-graph probabilities)."
-    - source: "Lemma 3.1 (No small stopping sets)"
-      lean: "SharpSingularity.stoppingSetBound"
-      module: "Challenge"
-      status: "proved"
-      note: "For every d >= 3 there is delta_0 > 0 with StoppingSetBound d delta for all 0 < delta <= delta_0; stated in the uniform simple-graph model."
-    - source: "Theorem 1.1 given estimate (5) and Proposition 1.4"
-      lean: "SharpSingularity.singularityAsymptotic_of_witness"
-      module: "Challenge"
-      status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from WitnessBounds d delta (uniform simple-graph probabilities) for all sufficiently small delta > 0."
-    - source: "Theorem 1.1 given Proposition 1.4 (proof in Section 1, with (3))"
-      lean: "SharpSingularity.singularityAsymptotic_of_fourier"
-      module: "Challenge"
-      status: "adapted (conditional)"
-      note: "Proved for all d >= 3 from FourierEstimates d delta for all sufficiently small delta > 0. FourierEstimates consists of expectations over a uniform pairing with some pairing-dependent weight in [0, 1]; the paper's event weight P(G | sigma) is one choice."
-
-    - source: "Lemma 2.1 (Uniform coset gap)"
-      lean: "SharpSingularity.coset_gap"
-      module: "Challenge"
-      status: "proved"
-      note: "For 0 < delta <= 1, 0 <= u <= 1/2 and phases |zeta_a| = 1, uniformly over finite abelian groups with a symmetric nondegenerate bicharacter; proved without the Eisner-Tao inverse theorem."
-    - source: "Local kernel bound (9), d = 3"
+      status: "adapted"
+      note: "There is delta_0 > 0 such that for all 0 < delta <= delta_0, n P(stopping set S with 3 <= |S| <= delta n) -> 0; weaker than the paper's O(n^(-3/2)), and sufficient for the proof."
+    - source: "Lemma 5.1"
       lean: "SharpSingularity.kernel_bound_three"
       module: "Challenge"
-      status: "proved"
-      note: "E|ker_l A_N| <= (2^5 e^2 sqrt 3)^N for l^2 <= 4N in the pairing model."
+      status: "adapted"
+      note: "E|ker_l A(N)| <= (2^5 e^2 sqrt 3)^N in the configuration model on N > 0 vertices, N even, for every modulus l >= 1 with l^2 <= 4N."
+    - source: "Lemma 7.1"
+      lean: "SharpSingularity.coset_gap"
+      module: "Challenge"
+      status: "adapted"
+      note: "For a symmetric nondegenerate bicharacter on a finite abelian group of order M, a delta-spread law pi with 0 < delta <= 1, 0 <= u <= 1/2 and phases |zeta_a| = 1: |sum W(a,b) (pi_a pi_b)^(1-u) zeta_a zeta_b| <= (1 - (delta/1000)^2)^min(2u, 1-2u) M^u, uniformly in the group; at u = 1/3 this is Lemma 7.1 with an explicit eta. Proved without the Eisner-Tao theorem."
 
 acknowledgements: "Built on Lean 4 and Mathlib; repository layout and checks from PalomarRegistry/PalomarTemplate."

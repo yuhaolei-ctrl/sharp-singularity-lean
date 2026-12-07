@@ -72,3 +72,4 @@ public import SharpSingularity.NearDual.NearExp
 public import SharpSingularity.NearDual.Small
 public import SharpSingularity.NearDual.Case2Sum
 public import SharpSingularity.Main3
+public import SharpSingularity.Cubic
